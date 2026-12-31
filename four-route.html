@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Four Route — Textile Billing &amp; Inventory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,440;9..144,560;9..144,650&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --forest-950:#0a2015; --forest-900:#0f2f1e; --forest-850:#123a25; --forest-800:#17492e;
+    --forest-700:#1f5f3b; --forest-600:#2c7849; --forest-500:#3a9159; --forest-100:#e3efe2; --forest-050:#f3f7f0;
+    --gold-700:#8a6415; --gold-600:#a8791f; --gold-500:#c99a3a; --gold-100:#f4e8c9;
+    --parchment:#f8f4ea; --paper:#fffdf9; --ink:#1e2419; --ink-soft:#5c6558; --ink-faint:#93998c; --line:#e6ddc7;
+    --white:#ffffff; --danger:#a63d3d; --danger-bg:#fbecec; --amber:#a06a12; --amber-bg:#fdf1dc;
+    --blue:#2f5f8f; --blue-bg:#e9f0f7; --plum:#8a3b6d; --plum-bg:#f8ebf2;
+    --radius-sm:8px; --radius:14px; --radius-lg:22px;
+    --shadow-sm:0 1px 2px rgba(20,40,25,.06);
+    --shadow:0 2px 4px rgba(20,40,25,.05), 0 14px 30px rgba(20,40,25,.08);
+    --shadow-lg:0 24px 70px rgba(8,20,12,.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{ font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:var(--parchment); color:var(--ink); min-height:100vh; -webkit-font-smoothing:antialiased; }
+  .serif{ font-family:'Fraunces',Georgia,serif; }
+  h1,h2,h3{ font-family:'Fraunces',Georgia,serif; }
+  button,input,select{ font-family:inherit; }
+  ::selection{ background:var(--gold-100); color:var(--forest-900); }
+
+  /* ================= LOGIN ================= */
+  #login-screen{ min-height:100vh; display:flex; }
+  .login-art{
+    flex:1.1; position:relative; background:
+      repeating-linear-gradient(115deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 1px, transparent 1px, transparent 34px),
+      repeating-linear-gradient(25deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 34px),
+      linear-gradient(160deg, var(--forest-900), var(--forest-950) 65%);
+    display:flex; flex-direction:column; justify-content:space-between; padding:56px 60px; color:var(--forest-100); min-height:100vh;
+  }
+  .login-art .mark{ display:flex; align-items:center; gap:14px; }
+  .login-art .mark .ring{ width:52px; height:52px; border-radius:50%; border:1.5px solid var(--gold-500); display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-weight:650; font-size:19px; color:var(--gold-100); flex-shrink:0; }
+  .login-art .mark .word h1{ margin:0; font-size:19px; color:var(--white); letter-spacing:0.4px; font-weight:560; }
+  .login-art .mark .word p{ margin:2px 0 0; font-size:10.5px; letter-spacing:2px; color:var(--forest-100); opacity:0.6; text-transform:uppercase; }
+  .login-art .headline{ max-width:460px; }
+  .login-art .headline h2{ font-size:clamp(30px,4vw,44px); line-height:1.12; font-weight:440; color:var(--white); margin:0 0 18px; }
+  .login-art .headline h2 em{ font-style:italic; color:var(--gold-500); }
+  .login-art .headline p{ font-size:15px; line-height:1.65; color:var(--forest-100); opacity:0.72; margin:0; }
+  .login-feats{ display:flex; flex-direction:column; gap:14px; margin-top:34px; }
+  .login-feats .feat{ display:flex; align-items:center; gap:12px; font-size:13.5px; color:var(--forest-100); opacity:0.85; }
+  .login-feats .feat .dot{ width:7px; height:7px; border-radius:50%; background:var(--gold-500); flex-shrink:0; }
+  .login-art .foot{ font-size:12px; color:var(--forest-100); opacity:0.45; }
+
+  .login-form-wrap{ flex:1; display:flex; align-items:center; justify-content:center; padding:40px; background:var(--paper); }
+  .login-card{ width:100%; max-width:378px; }
+  .login-card .eyebrow{ font-size:12.5px; color:var(--gold-600); font-weight:600; margin:0 0 8px; }
+  .login-card h2{ margin:0 0 8px; font-size:27px; font-weight:560; color:var(--forest-900); }
+  .login-card .lead{ margin:0 0 30px; font-size:14px; color:var(--ink-soft); line-height:1.55; }
+  .lfield{ margin-bottom:16px; display:flex; flex-direction:column; gap:7px; }
+  .lfield label{ font-size:12.5px; font-weight:600; color:var(--ink-soft); }
+  .lfield .input-wrap{ position:relative; }
+  .lfield input{ width:100%; padding:12px 14px; border-radius:10px; border:1.5px solid var(--line); font-size:14.5px; color:var(--ink); background:var(--white); }
+  .lfield input:focus{ outline:none; border-color:var(--forest-600); box-shadow:0 0 0 3px var(--forest-100); }
+  .pw-toggle{ position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:var(--ink-faint); padding:2px; }
+  .login-error{ background:var(--danger-bg); color:var(--danger); font-size:13px; padding:10px 13px; border-radius:9px; margin-bottom:16px; display:none; }
+  .login-error.show{ display:block; }
+  .btn-login{ width:100%; padding:13px; border-radius:10px; border:none; background:var(--forest-800); color:var(--white); font-size:14.5px; font-weight:650; cursor:pointer; margin-top:6px; }
+  .btn-login:hover{ background:var(--forest-900); }
+  .login-hint{ margin-top:20px; padding:12px 14px; background:var(--forest-050); border:1px dashed var(--forest-500); border-radius:10px; font-size:12.5px; color:var(--forest-800); line-height:1.6; }
+  .login-hint strong{ color:var(--forest-900); }
+
+  @media (max-width: 860px){ .login-art{ display:none; } }
+
+  /* ================= APP SHELL ================= */
+  .app{ display:flex; min-height:100vh; }
+
+  .sidebar{
+    width:236px; flex-shrink:0; background:linear-gradient(180deg,var(--forest-900),var(--forest-950));
+    display:flex; flex-direction:column; position:sticky; top:0; height:100vh; overflow-y:auto;
+  }
+  .sb-brand{ display:flex; align-items:center; gap:12px; padding:24px 20px 20px; border-bottom:1px solid rgba(255,255,255,0.08); }
+  .sb-mark{ width:40px; height:40px; border-radius:50%; border:1.5px solid var(--gold-500); display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-weight:650; font-size:15px; color:var(--gold-100); flex-shrink:0; }
+  .sb-brand h1{ margin:0; color:var(--white); font-size:16px; font-weight:560; letter-spacing:0.3px; line-height:1.2; }
+  .sb-brand p{ margin:2px 0 0; color:var(--forest-100); font-size:10px; letter-spacing:1.4px; opacity:0.6; text-transform:uppercase; }
+  .sb-scroll{ flex:1; padding:16px 12px; overflow-y:auto; }
+  .sb-group{ margin-bottom:18px; }
+  .sb-group-label{ font-size:10.5px; letter-spacing:1.2px; text-transform:uppercase; color:var(--forest-100); opacity:0.4; padding:0 10px 8px; font-weight:700; }
+  .sb-item{
+    display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:9px; color:var(--forest-100);
+    background:transparent; border:none; cursor:pointer; font-size:13.5px; font-weight:600; text-align:left; opacity:0.8; width:100%; margin-bottom:2px;
+  }
+  .sb-item svg{ flex-shrink:0; opacity:0.9; }
+  .sb-item:hover:not(.active){ background:rgba(255,255,255,0.06); opacity:1; }
+  .sb-item.active{ background:rgba(201,154,58,0.18); color:var(--gold-100); opacity:1; box-shadow: inset 3px 0 0 var(--gold-500); }
+  .sb-badge{ margin-left:auto; background:var(--danger); color:#fff; font-size:10.5px; font-weight:700; border-radius:20px; padding:1px 7px; }
+  .sb-foot{ padding:14px 20px 18px; border-top:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; gap:10px; }
+  .sb-avatar{ width:32px; height:32px; border-radius:50%; background:var(--forest-700); color:var(--gold-100); display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:700; flex-shrink:0; }
+  .sb-foot-info{ flex:1; min-width:0; }
+  .sb-foot-info .n{ font-size:12.5px; color:var(--white); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sb-foot-info .r{ font-size:11px; color:var(--forest-100); opacity:0.55; }
+  .sb-logout{ background:none; border:none; color:var(--forest-100); opacity:0.55; cursor:pointer; padding:4px; flex-shrink:0; }
+  .sb-logout:hover{ opacity:1; color:var(--gold-500); }
+
+  .main{ flex:1; min-width:0; }
+  .topbar{
+    background:var(--white); border-bottom:1px solid var(--line); padding:20px 34px;
+    display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:20;
+  }
+  .topbar-left{ display:flex; align-items:center; gap:18px; }
+  .topbar-brand{ display:flex; align-items:center; gap:10px; padding-right:18px; border-right:1px solid var(--line); }
+  .topbar h2{ margin:0; font-size:20px; color:var(--forest-900); font-weight:560; }
+  .topbar .sub{ margin:3px 0 0; font-size:12.5px; color:var(--ink-faint); }
+  .topbar-right{ display:flex; align-items:center; gap:16px; }
+  .topbar-date{ font-size:12.5px; color:var(--ink-faint); text-align:right; }
+
+  .shell{ padding:28px 34px 64px; max-width:1320px; }
+  .shell.shell-full{ max-width:none; }
+  .app.public-mode .sidebar{ display:none; }
+  .view{ display:none; }
+  .view.active{ display:block; }
+
+  /* ---------- Stat cards ---------- */
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+  .stat-card{ background:var(--white); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; box-shadow:var(--shadow); position:relative; overflow:hidden; }
+  .stat-card::before{ content:""; position:absolute; top:0; left:0; width:4px; height:100%; background:var(--forest-600); }
+  .stat-card.gold::before{ background:var(--gold-500); }
+  .stat-card.warn::before{ background:var(--danger); }
+  .stat-card .label{ font-size:11.5px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:8px; font-weight:700; }
+  .stat-card .value{ font-size:25px; font-weight:700; color:var(--forest-900); font-family:'Fraunces',serif; }
+  .stat-card .value.gold{ color:var(--gold-600); } .stat-card .value.warn{ color:var(--danger); }
+  .stat-card .sub{ font-size:12px; color:var(--ink-faint); margin-top:4px; }
+
+  /* ---------- Category chips ---------- */
+  .chip-row{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .chip{
+    font-size:12.5px; font-weight:600; padding:6px 13px; border-radius:20px; border:1px solid var(--line);
+    background:var(--white); color:var(--ink-soft); cursor:pointer; display:flex; align-items:center; gap:6px;
+  }
+  .chip:hover{ border-color:var(--forest-500); }
+  .chip.active{ background:var(--forest-800); border-color:var(--forest-800); color:var(--white); }
+  .chip .dot{ width:7px; height:7px; border-radius:50%; }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{ display:flex; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+  .search-wrap{ position:relative; flex:1; min-width:220px; }
+  .search-wrap input{ width:100%; padding:10px 14px 10px 36px; border-radius:9px; border:1px solid var(--line); font-size:14px; background:var(--white); color:var(--ink); }
+  .search-wrap input:focus{ outline:2px solid var(--forest-600); outline-offset:-1px; }
+  .search-wrap svg{ position:absolute; left:11px; top:50%; transform:translateY(-50%); color:var(--ink-faint); }
+  select.filter, input.filter{ padding:10px 12px; border-radius:9px; border:1px solid var(--line); font-size:14px; background:var(--white); color:var(--ink); }
+  .btn{ font-size:14px; font-weight:600; padding:10px 18px; border-radius:9px; border:1px solid transparent; cursor:pointer; display:inline-flex; align-items:center; gap:7px; white-space:nowrap; }
+  .btn-primary{ background:var(--forest-700); color:var(--white); } .btn-primary:hover{ background:var(--forest-800); }
+  .btn-gold{ background:var(--gold-500); color:var(--forest-950); } .btn-gold:hover{ background:var(--gold-600); }
+  .btn-ghost{ background:var(--white); border-color:var(--line); color:var(--ink); } .btn-ghost:hover{ background:var(--forest-050); }
+  .btn-danger-ghost{ background:var(--white); border-color:var(--line); color:var(--danger); }
+  .btn-danger-ghost:hover{ background:var(--danger-bg); border-color:var(--danger); }
+  .btn-sm{ padding:6px 12px; font-size:13px; }
+  .btn:disabled{ opacity:0.45; cursor:not-allowed; }
+
+  /* ---------- Table ---------- */
+  .table-card{ background:var(--white); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); }
+  table{ width:100%; border-collapse:collapse; }
+  thead th{ text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:0.5px; color:var(--ink-faint); background:var(--forest-050); padding:12px 16px; border-bottom:1px solid var(--line); font-weight:700; }
+  tbody td{ padding:13px 16px; font-size:14px; border-bottom:1px solid var(--line); color:var(--ink); vertical-align:middle; }
+  tbody tr:last-child td{ border-bottom:none; }
+  tbody tr:hover{ background:var(--forest-050); }
+  .item-cell{ display:flex; align-items:center; gap:11px; }
+  .item-icon{ width:34px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:14px; font-weight:700; }
+  .item-name{ font-weight:600; color:var(--ink); } .item-code{ font-size:11.5px; color:var(--ink-faint); }
+  .badge{ display:inline-block; font-size:11.5px; font-weight:600; padding:3px 10px; border-radius:20px; background:var(--forest-100); color:var(--forest-800); }
+  .badge-low{ background:var(--danger-bg); color:var(--danger); }
+  .badge-paid{ background:var(--forest-100); color:var(--forest-800); }
+  .badge-partial{ background:var(--amber-bg); color:var(--amber); }
+  .badge-pending{ background:var(--danger-bg); color:var(--danger); }
+  .badge-active{ background:var(--forest-100); color:var(--forest-800); }
+  .badge-inactive{ background:#efece1; color:var(--ink-faint); }
+  .cat-tag{ font-size:12px; color:var(--ink-soft); }
+  .qty-cell{ display:flex; align-items:center; gap:8px; }
+  .qty-btn{ width:25px; height:25px; border-radius:7px; border:1px solid var(--line); background:var(--white); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--forest-800); line-height:1; }
+  .qty-btn:hover{ background:var(--forest-100); }
+  .row-actions{ display:flex; gap:8px; }
+  .icon-btn{ width:31px; height:31px; border-radius:8px; border:1px solid var(--line); background:var(--white); cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink-soft); }
+  .icon-btn:hover{ background:var(--forest-050); color:var(--forest-800); }
+  .icon-btn.del:hover{ background:var(--danger-bg); color:var(--danger); border-color:var(--danger); }
+  .empty-state{ padding:64px 20px; text-align:center; color:var(--ink-faint); }
+  .empty-state svg{ margin-bottom:12px; color:var(--forest-600); opacity:0.5; }
+  .empty-state .big{ font-size:15px; font-weight:600; color:var(--ink-soft); margin-bottom:4px; }
+
+  /* ---------- toggle switch (staff status) ---------- */
+  .switch{ position:relative; display:inline-flex; align-items:center; gap:8px; cursor:pointer; }
+  .switch input{ display:none; }
+  .switch .track{ width:38px; height:21px; background:#d8d2bd; border-radius:20px; position:relative; transition:background .15s; flex-shrink:0; }
+  .switch .track::after{ content:""; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%; background:var(--white); transition:transform .15s; box-shadow:0 1px 2px rgba(0,0,0,0.25); }
+  .switch input:checked + .track{ background:var(--forest-600); }
+  .switch input:checked + .track::after{ transform:translateX(17px); }
+
+  /* ---------- Forms / cards ---------- */
+  .card{ background:var(--white); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:22px 24px; margin-bottom:20px; }
+  .card h3{ margin:0 0 4px; font-size:15.5px; color:var(--forest-900); font-weight:650; }
+  .card .card-sub{ margin:0 0 16px; font-size:12.5px; color:var(--ink-faint); }
+  .form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .form-grid.cols-3{ grid-template-columns:1fr 1fr 1fr; }
+  .form-field{ display:flex; flex-direction:column; gap:6px; }
+  .form-field.full{ grid-column:1/-1; }
+  .form-field label{ font-size:12.5px; font-weight:600; color:var(--ink-soft); }
+  .form-field input, .form-field select, .form-field textarea{ padding:10px 12px; border-radius:8px; border:1px solid var(--line); font-size:14px; color:var(--ink); background:var(--white); }
+  .form-field input:focus, .form-field select:focus, .form-field textarea:focus{ outline:2px solid var(--forest-600); outline-offset:-1px; }
+  .error-text{ font-size:12px; color:var(--danger); min-height:14px; }
+  .success-text{ font-size:12.5px; color:var(--forest-700); min-height:14px; font-weight:600; }
+  .unit-toggle{ display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; width:fit-content; }
+  .unit-toggle button{ padding:8px 16px; font-size:13px; font-weight:600; background:var(--white); border:none; cursor:pointer; color:var(--ink-soft); }
+  .unit-toggle button.active{ background:var(--forest-700); color:var(--white); }
+
+  /* ---------------- Bill lines ---------------- */
+  .bill-lines-wrap{ border:1px solid var(--line); border-radius:9px; overflow-y:auto; margin-bottom:12px; background:var(--white); }
+  .bill-lines{ border:none; border-radius:0; overflow:visible; margin-bottom:0; }
+  .bill-line-row{ display:grid; grid-template-columns:1.7fr 64px 84px 84px 96px 28px; gap:8px; align-items:center; padding:10px 12px; border-bottom:1px solid var(--line); }
+  .bill-line-row:last-child{ border-bottom:none; }
+  .bill-line-row.head{ background:var(--forest-050); font-size:10.5px; text-transform:uppercase; color:var(--ink-faint); font-weight:700; letter-spacing:0.4px; padding:9px 12px; position:sticky; top:0; z-index:1; }
+  .bill-line-row select, .bill-line-row input{ padding:7px 8px; border-radius:6px; border:1px solid var(--line); font-size:13px; width:100%; }
+
+  /* ---------------- New bill: fixed premium layout ---------------- */
+  #view-billing.active{ display:flex; flex-direction:column; overflow:hidden; }
+  .billing-layout{ display:grid; grid-template-columns:1.55fr 1fr; gap:20px; flex:1; min-height:0; }
+  .billing-left{ display:flex; flex-direction:column; gap:16px; min-height:0; }
+  .billing-right{ min-height:0; overflow-y:auto; }
+  .compact-card{ margin-bottom:0; flex-shrink:0; }
+  .items-card{ margin-bottom:0; flex:1; min-height:0; display:flex; flex-direction:column; }
+  .items-card .bill-lines-wrap{ flex:1; min-height:0; }
+  .items-card-foot{ display:flex; align-items:center; gap:14px; flex-shrink:0; }
+  .items-card-foot .error-text{ margin:0; }
+  .billing-card-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:4px; }
+  .billing-clock{ text-align:right; flex-shrink:0; padding:8px 14px; border-radius:10px; background:var(--forest-050); border:1px solid var(--line); }
+  .billing-clock-date{ font-size:11.5px; color:var(--ink-soft); font-weight:600; white-space:nowrap; }
+  .billing-clock-time{ font-size:15px; color:var(--forest-800); font-weight:700; font-family:'Fraunces',serif; letter-spacing:0.4px; }
+  .payment-card{ margin-bottom:0; height:100%; display:flex; flex-direction:column; }
+  .premium-summary{ margin-top:14px; padding:16px 18px; background:var(--forest-050); border:1px solid var(--line); border-radius:12px; }
+  .premium-summary .summary-row.total{ border-top:1px solid var(--line); }
+  .billing-actions{ display:flex; justify-content:flex-end; margin-top:auto; padding-top:16px; gap:10px; }
+
+  @media (max-width: 980px){
+    #view-billing.active{ height:auto !important; overflow:visible; display:block; }
+    .billing-layout{ display:flex; flex-direction:column; height:auto; }
+    .items-card .bill-lines-wrap{ max-height:320px; }
+    .billing-right{ overflow-y:visible; }
+  }
+  .line-remove{ width:26px; height:26px; border-radius:6px; border:1px solid var(--line); background:var(--white); cursor:pointer; color:var(--danger); display:flex; align-items:center; justify-content:center; }
+  .line-remove:hover{ background:var(--danger-bg); }
+  .summary-box{ display:flex; justify-content:flex-end; }
+  .summary-inner{ width:280px; }
+  .summary-row{ display:flex; justify-content:space-between; padding:6px 0; font-size:14px; color:var(--ink-soft); }
+  .summary-row.total{ font-size:18px; font-weight:700; color:var(--forest-900); border-top:1px solid var(--line); margin-top:6px; padding-top:10px; font-family:'Fraunces',serif; }
+
+  /* ---------- Modal ---------- */
+  .overlay{ position:fixed; inset:0; background:rgba(10,32,21,0.5); display:none; align-items:center; justify-content:center; z-index:50; padding:20px; }
+  .overlay.open{ display:flex; }
+  .modal{ background:var(--white); border-radius:18px; width:100%; max-width:540px; max-height:88vh; overflow-y:auto; box-shadow:var(--shadow-lg); }
+  .modal.wide{ max-width:640px; }
+  .modal-head{ padding:18px 22px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; }
+  .modal-head h2{ margin:0; font-size:18px; color:var(--forest-900); font-weight:560; }
+  .modal-close{ background:none; border:none; cursor:pointer; color:var(--ink-faint); }
+  .modal-body{ padding:20px 22px; }
+  .modal-foot{ padding:16px 22px; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:10px; }
+
+  /* ---------- Printable bill ---------- */
+  .bill-doc{ padding:8px 4px; }
+  .bill-doc-head{ text-align:center; padding-bottom:16px; margin-bottom:16px; border-bottom:2px solid var(--gold-500); }
+  .bill-doc-head .eyebrow-tag{ font-size:10.5px; letter-spacing:2px; text-transform:uppercase; color:var(--gold-600); font-weight:700; margin-bottom:6px; }
+  .bill-doc-head h2{ margin:0; color:var(--forest-900); letter-spacing:0.5px; font-size:24px; }
+  .bill-doc-head p{ margin:4px 0 0; font-size:12px; color:var(--ink-faint); font-style:italic; }
+  .bill-doc-head .store-contact{ margin-top:6px; font-size:11.5px; color:var(--ink-faint); font-style:normal; }
+  .bill-meta-grid{ display:grid; grid-template-columns:1fr 1fr; gap:4px 20px; font-size:13px; color:var(--ink-soft); margin-bottom:14px; }
+  .bill-meta-grid strong{ color:var(--ink); }
+  .bill-doc table{ margin-top:6px; }
+  .bill-doc th{ background:var(--forest-050); font-size:11.5px; text-transform:uppercase; letter-spacing:0.3px; }
+  .bill-doc td{ font-size:13px; }
+  .bill-doc-total-box{ background:var(--forest-050); border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin-top:16px; }
+  .bill-doc-total-box .trow{ display:flex; justify-content:space-between; font-size:13.5px; color:var(--ink-soft); padding:3px 0; }
+  .bill-doc-total-box .grand{ display:flex; justify-content:space-between; font-size:19px; font-weight:700; color:var(--forest-900); font-family:'Fraunces',serif; border-top:1px solid var(--line); margin-top:6px; padding-top:8px; }
+  .pay-status-line{ margin-top:12px; font-size:13px; color:var(--ink-soft); }
+  .bill-doc-footer{ text-align:center; margin-top:20px; padding-top:14px; border-top:1px dashed var(--line); font-size:12px; color:var(--ink-faint); font-style:italic; }
+
+  /* ---------- Dashboard viz ---------- */
+  .dash-grid{ display:grid; grid-template-columns:1.5fr 1fr; gap:18px; margin-bottom:20px; }
+  .bar-chart{ display:flex; align-items:flex-end; gap:14px; height:190px; padding:10px 4px 0; }
+  .bar-col{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:8px; }
+  .bar-col .bar{ width:100%; max-width:38px; border-radius:7px 7px 3px 3px; background:linear-gradient(180deg,var(--forest-500),var(--forest-700)); position:relative; min-height:4px; transition:height .4s ease; }
+  .bar-col .bar-val{ font-size:11px; color:var(--ink-soft); font-weight:700; }
+  .bar-col .bar-label{ font-size:11px; color:var(--ink-faint); }
+  .stacked-bar{ display:flex; height:14px; border-radius:8px; overflow:hidden; width:100%; margin-bottom:16px; background:#efece1; }
+  .stacked-seg{ height:100%; }
+  .legend-list{ display:flex; flex-direction:column; gap:10px; }
+  .legend-row{ display:flex; align-items:center; gap:10px; font-size:13px; }
+  .legend-row .sw{ width:10px; height:10px; border-radius:3px; flex-shrink:0; }
+  .legend-row .lname{ flex:1; color:var(--ink-soft); }
+  .legend-row .lval{ font-weight:700; color:var(--ink); }
+  .top-item-row{ display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .top-item-row:last-child{ border-bottom:none; }
+  .top-item-rank{ width:22px; height:22px; border-radius:6px; background:var(--forest-050); color:var(--forest-800); font-size:11.5px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .top-item-name{ flex:1; font-size:13.5px; font-weight:600; color:var(--ink); }
+  .top-item-sub{ font-size:11.5px; color:var(--ink-faint); }
+  .top-item-rev{ font-size:13.5px; font-weight:700; color:var(--forest-800); }
+
+  .report-summary{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:20px; }
+
+  #print-root{ display:none; }
+
+  @media print{
+    body > *:not(#print-root){ display:none !important; }
+    #print-root{ display:block !important; padding:20px; }
+  }
+
+  @media (max-width: 980px){
+    .sidebar{ width:76px; }
+    .sb-brand h1, .sb-brand p, .sb-item span, .sb-group-label, .sb-foot-info{ display:none; }
+    .sb-brand{ justify-content:center; }
+    .sb-item{ justify-content:center; padding:12px; }
+    .sb-item.active{ box-shadow:none; }
+    .sb-foot{ justify-content:center; }
+    .dash-grid{ grid-template-columns:1fr; }
+  }
+  @media (max-width: 760px){
+    .stats, .report-summary{ grid-template-columns:1fr 1fr; }
+    .form-grid, .form-grid.cols-3{ grid-template-columns:1fr; }
+    .shell{ padding:20px 16px 50px; }
+    .topbar{ padding:16px 18px; }
+    thead th:nth-child(3), tbody td:nth-child(3){ display:none; }
+    .bill-line-row{ grid-template-columns:1fr; gap:6px; }
+    .bill-line-row.head{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN SCREEN ================= -->
+<div id="login-screen">
+  <div class="login-art">
+    <div class="mark">
+      <div class="ring">FR</div>
+      <div class="word"><h1>Four Route</h1><p>Textile &amp; Fashion Store</p></div>
+    </div>
+    <div class="headline">
+      <h2>Every bolt of cloth,<br>every bill, <em>in one place.</em></h2>
+      <p>Billing, stock and staff for the shop floor — built for the way a textile counter actually runs.</p>
+      <div class="login-feats">
+        <div class="feat"><span class="dot"></span>Bill a sale in under a minute</div>
+        <div class="feat"><span class="dot"></span>Live stock across sarees, fabric &amp; garments</div>
+        <div class="feat"><span class="dot"></span>Daily sales, staff &amp; performance at a glance</div>
+      </div>
+    </div>
+    <div class="foot">Sulaiman Stores · Since 1998</div>
+  </div>
+  <div class="login-form-wrap">
+    <div class="login-card">
+      <button type="button" class="btn btn-ghost btn-sm" id="login-back-btn" style="margin-bottom:22px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Back to billing
+      </button>
+      <p class="eyebrow">Staff sign in</p>
+      <h2>Welcome back</h2>
+      <p class="lead">Sign in to open the counter and start billing.</p>
+      <div class="login-error" id="login-error"></div>
+      <form id="login-form">
+        <div class="lfield">
+          <label>Username</label>
+          <input type="text" id="login-username" placeholder="admin" autocomplete="username">
+        </div>
+        <div class="lfield">
+          <label>Password</label>
+          <div class="input-wrap">
+            <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+            <button type="button" class="pw-toggle" id="login-pw-toggle">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn-login">Sign in</button>
+      </form>
+      <div class="login-hint">Demo login — <strong>admin</strong> / <strong>admin123</strong>. Change it any time from Settings → Change password.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div class="app" id="app-shell" style="display:none;">
+
+  <div class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-mark">FR</div>
+      <div><h1 id="sb-store-name">FOUR ROUTE</h1><p>Textile &amp; Billing</p></div>
+    </div>
+    <div class="sb-scroll">
+      <div class="sb-group">
+        <div class="sb-group-label">Overview</div>
+        <button class="sb-item" data-view="dashboard">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>Dashboard</span>
+        </button>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-label">Sales</div>
+        <button class="sb-item active" data-view="billing">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14h6M9 10h6M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span>New bill</span>
+        </button>
+        <button class="sb-item" data-view="bills">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>
+          <span>Bills</span>
+          <span class="sb-badge" id="pending-badge" style="display:none;">0</span>
+        </button>
+        <button class="sb-item" data-view="report">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+          <span>Sales report</span>
+        </button>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-label">Inventory</div>
+        <button class="sb-item" data-view="inventory">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+          <span>Stock</span>
+        </button>
+        <button class="sb-item" data-view="stockin">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          <span>Stock in</span>
+        </button>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-label">Team</div>
+        <button class="sb-item" data-view="staff">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Staff</span>
+        </button>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-label">Account</div>
+        <button class="sb-item" data-view="settings">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <span>Settings</span>
+        </button>
+      </div>
+    </div>
+    <div class="sb-foot">
+      <div class="sb-avatar" id="sb-avatar">A</div>
+      <div class="sb-foot-info"><div class="n" id="sb-username-label">admin</div><div class="r">Store admin</div></div>
+      <button class="sb-logout" id="logout-btn" title="Log out">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-brand" id="topbar-brand" style="display:none;">
+          <div class="sb-mark" style="width:34px; height:34px; font-size:13px; border-color:var(--gold-500); color:var(--gold-700);">FR</div>
+          <div>
+            <div style="font-weight:700; color:var(--forest-900); font-size:14px; line-height:1.2;" id="topbar-brand-name">FOUR ROUTE</div>
+            <div style="font-size:10px; color:var(--ink-faint); letter-spacing:1px; text-transform:uppercase;">Textile &amp; Billing</div>
+          </div>
+        </div>
+        <div>
+          <h2 id="view-title">New bill</h2>
+          <p class="sub" id="view-subtitle">Create an invoice and update stock automatically</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-gold btn-sm" id="topbar-login-btn" style="display:none;">Log in</button>
+        <div class="topbar-date" id="today-date"></div>
+      </div>
+    </div>
+
+    <div class="shell">
+
+      <!-- ================= DASHBOARD VIEW ================= -->
+      <div class="view" id="view-dashboard">
+        <div class="stats">
+          <div class="stat-card"><div class="label">Revenue (all time)</div><div class="value" id="d-revenue">₹0</div><div class="sub" id="d-revenue-sub">from 0 bills</div></div>
+          <div class="stat-card gold"><div class="label">Today's sales</div><div class="value gold" id="d-today">₹0</div><div class="sub" id="d-today-sub">0 bills today</div></div>
+          <div class="stat-card"><div class="label">Average bill value</div><div class="value" id="d-avg">₹0</div><div class="sub">per invoice</div></div>
+          <div class="stat-card warn"><div class="label">Pending collection</div><div class="value warn" id="d-pending">₹0</div><div class="sub" id="d-pending-sub">across pending &amp; partial bills</div></div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card" style="margin-bottom:0;">
+            <h3>Last 7 days</h3>
+            <p class="card-sub">Revenue billed per day</p>
+            <div class="bar-chart" id="revenue-bar-chart"></div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <h3>Sales by category</h3>
+            <p class="card-sub">Share of revenue, all-time</p>
+            <div class="stacked-bar" id="cat-stacked-bar"></div>
+            <div class="legend-list" id="cat-legend"></div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card" style="margin-bottom:0;">
+            <h3>Top selling items</h3>
+            <p class="card-sub">By revenue, all-time</p>
+            <div id="top-items-list"></div>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <h3>Needs attention</h3>
+            <p class="card-sub">Low stock &amp; unpaid bills</p>
+            <div id="attention-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= INVENTORY VIEW ================= -->
+      <div class="view" id="view-inventory">
+        <div class="stats">
+          <div class="stat-card"><div class="label">Total items</div><div class="value" id="stat-items">0</div><div class="sub">across all categories</div></div>
+          <div class="stat-card"><div class="label">Stock on hand</div><div class="value" id="stat-stock" style="font-size:18px; line-height:1.5;">0</div><div class="sub">fabric (m) &amp; garments (pcs)</div></div>
+          <div class="stat-card gold"><div class="label">Stock value</div><div class="value gold" id="stat-value">₹0</div><div class="sub">at selling price</div></div>
+          <div class="stat-card warn"><div class="label">Low stock</div><div class="value warn" id="stat-low">0</div><div class="sub">need reordering</div></div>
+        </div>
+
+        <div class="chip-row" id="chip-row"></div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="item-search-input" placeholder="Search items by name or color...">
+          </div>
+          <select class="filter" id="item-stock-filter">
+            <option value="">All stock levels</option>
+            <option value="low">Low stock only</option>
+          </select>
+          <button class="btn btn-primary" id="add-item-btn">+ Add item</button>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead><tr><th>Item</th><th>Category</th><th>Color / Size</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
+            <tbody id="items-table-body"></tbody>
+          </table>
+          <div class="empty-state" id="empty-state" style="display:none;">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <div class="big">Nothing here yet</div>
+            <div>Add your first fabric or garment to start tracking stock.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= BILLING VIEW ================= -->
+      <div class="view active" id="view-billing">
+        <div class="billing-layout">
+          <div class="billing-left">
+            <div class="card compact-card">
+              <div class="billing-card-head">
+                <div><h3>Customer details</h3><p class="card-sub">Who is this bill for?</p></div>
+                <div class="billing-clock">
+                  <div class="billing-clock-date" id="bill-clock-date">—</div>
+                  <div class="billing-clock-time" id="bill-clock-time">—</div>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="form-field"><label>Customer name</label><input type="text" id="b-customer" placeholder="Walk-in customer"></div>
+                <div class="form-field"><label>Phone number</label><input type="text" id="b-phone" placeholder="10-digit mobile"></div>
+              </div>
+            </div>
+
+            <div class="card items-card">
+              <h3>Items</h3>
+              <p class="card-sub">Add each fabric or garment being sold</p>
+              <div class="bill-lines-wrap">
+                <div class="bill-lines" id="bill-lines">
+                  <div class="bill-line-row head"><div>Item</div><div>Qty</div><div>Rate ₹</div><div>Discount ₹</div><div>Amount</div><div></div></div>
+                </div>
+              </div>
+              <div class="items-card-foot">
+                <button class="btn btn-ghost btn-sm" id="add-line-btn">+ Add line</button>
+                <div class="error-text" id="err-lines"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="billing-right">
+            <div class="card payment-card">
+              <h3>Payment</h3>
+              <p class="card-sub">How is the customer paying?</p>
+              <div class="form-grid">
+                <div class="form-field full"><label>Additional discount (₹)</label><input type="number" id="b-discount" min="0" step="1" value="0"></div>
+                <div class="form-field"><label>Payment status</label>
+                  <select id="b-status"><option value="Paid">Paid in full</option><option value="Partial">Partial payment</option><option value="Pending">Pending / credit</option></select>
+                </div>
+                <div class="form-field"><label>Payment method</label>
+                  <select id="b-method"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank transfer</option></select>
+                </div>
+                <div class="form-field full" id="b-paid-wrap" style="display:none;"><label>Amount paid now (₹)</label><input type="number" id="b-paid" min="0" step="1" placeholder="0"></div>
+              </div>
+              <div class="summary-box premium-summary">
+                <div class="summary-inner" style="width:100%;">
+                  <div class="summary-row"><span>Item total</span><span id="sum-gross">₹0</span></div>
+                  <div class="summary-row"><span>Line discounts</span><span id="sum-line-discount">−₹0</span></div>
+                  <div class="summary-row"><span>Subtotal</span><span id="sum-subtotal">₹0</span></div>
+                  <div class="summary-row"><span>Additional discount</span><span id="sum-discount">−₹0</span></div>
+                  <div class="summary-row total"><span>Total payable</span><span id="sum-total">₹0</span></div>
+                </div>
+              </div>
+              <div class="billing-actions">
+                <button class="btn btn-ghost" id="clear-bill-btn">Clear</button>
+                <button class="btn btn-gold" id="generate-bill-btn">Generate bill</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= BILLS VIEW ================= -->
+      <div class="view" id="view-bills">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="bill-search-input" placeholder="Search by customer or bill no...">
+          </div>
+          <select class="filter" id="bill-status-filter">
+            <option value="">All payment status</option>
+            <option value="Paid">Paid</option>
+            <option value="Partial">Partial</option>
+            <option value="Pending">Pending</option>
+          </select>
+        </div>
+        <div class="table-card">
+          <table>
+            <thead><tr><th>Bill no</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead>
+            <tbody id="bills-table-body"></tbody>
+          </table>
+          <div class="empty-state" id="bills-empty-state" style="display:none;">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+            <div class="big">No bills yet</div>
+            <div>Create one from the "New bill" tab.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= STOCK IN VIEW ================= -->
+      <div class="view" id="view-stockin">
+        <div class="card">
+          <h3>Add stock</h3>
+          <p class="card-sub">Log new stock received from a supplier</p>
+          <div class="form-grid cols-3">
+            <div class="form-field full">
+              <label>Item</label>
+              <select id="s-item"><option value="">Select existing item...</option></select>
+            </div>
+            <div class="form-field"><label>Quantity received</label><input type="number" id="s-qty" min="0" step="0.1" placeholder="0"></div>
+            <div class="form-field"><label>Cost price per unit (₹)</label><input type="number" id="s-cost" min="0" step="0.01" placeholder="0.00"></div>
+            <div class="form-field"><label>Supplier</label><input type="text" id="s-supplier" placeholder="Supplier name"></div>
+            <div class="form-field full"><label>Notes</label><input type="text" id="s-notes" placeholder="Optional"></div>
+          </div>
+          <div class="error-text" id="err-stockin" style="margin:6px 0;"></div>
+          <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+            <button class="btn btn-primary" id="record-stockin-btn">Record stock in</button>
+          </div>
+        </div>
+        <div class="table-card">
+          <table>
+            <thead><tr><th>Date</th><th>Item</th><th>Qty added</th><th>Cost</th><th>Supplier</th><th>Notes</th></tr></thead>
+            <tbody id="stockin-table-body"></tbody>
+          </table>
+          <div class="empty-state" id="stockin-empty-state" style="display:none;">
+            <div class="big">No stock-in records yet</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= SALES REPORT VIEW ================= -->
+      <div class="view" id="view-report">
+        <div class="toolbar">
+          <div class="form-field" style="min-width:150px;"><label style="margin-bottom:4px;">From</label><input class="filter" type="date" id="r-from"></div>
+          <div class="form-field" style="min-width:150px;"><label style="margin-bottom:4px;">To</label><input class="filter" type="date" id="r-to"></div>
+          <select class="filter" id="r-status">
+            <option value="">All payment status</option>
+            <option value="Paid">Paid</option>
+            <option value="Partial">Partial</option>
+            <option value="Pending">Pending</option>
+          </select>
+          <button class="btn btn-ghost" id="r-clear-btn">Reset</button>
+          <button class="btn btn-primary" id="r-export-btn" style="margin-left:auto;">Export CSV</button>
+        </div>
+
+        <div class="report-summary">
+          <div class="stat-card"><div class="label">Bills in range</div><div class="value" id="r-count">0</div><div class="sub">invoices</div></div>
+          <div class="stat-card"><div class="label">Total sales</div><div class="value" id="r-total">₹0</div><div class="sub">before discount</div></div>
+          <div class="stat-card gold"><div class="label">Amount collected</div><div class="value gold" id="r-collected">₹0</div><div class="sub">received so far</div></div>
+          <div class="stat-card warn"><div class="label">Amount due</div><div class="value warn" id="r-due">₹0</div><div class="sub">still to collect</div></div>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead><tr><th>Bill no</th><th>Date</th><th>Customer</th><th>Method</th><th>Total</th><th>Paid</th><th>Status</th></tr></thead>
+            <tbody id="report-table-body"></tbody>
+          </table>
+          <div class="empty-state" id="report-empty-state" style="display:none;">
+            <div class="big">No bills in this range</div>
+            <div>Try widening the dates or clearing filters.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= STAFF VIEW ================= -->
+      <div class="view" id="view-staff">
+        <div class="stats">
+          <div class="stat-card"><div class="label">Total staff</div><div class="value" id="st-total">0</div><div class="sub">on record</div></div>
+          <div class="stat-card"><div class="label">Active</div><div class="value" id="st-active">0</div><div class="sub">currently working</div></div>
+          <div class="stat-card warn"><div class="label">Inactive</div><div class="value warn" id="st-inactive">0</div><div class="sub">on leave / left</div></div>
+        </div>
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="staff-search-input" placeholder="Search staff by name or role...">
+          </div>
+          <select class="filter" id="staff-status-filter">
+            <option value="">All status</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+          <button class="btn btn-primary" id="add-staff-btn">+ Add staff</button>
+        </div>
+        <div class="table-card">
+          <table>
+            <thead><tr><th>Name</th><th>Role</th><th>Phone</th><th>Joined</th><th>Status</th><th></th></tr></thead>
+            <tbody id="staff-table-body"></tbody>
+          </table>
+          <div class="empty-state" id="staff-empty-state" style="display:none;">
+            <div class="big">No staff added yet</div>
+            <div>Add your first team member to get started.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= SETTINGS VIEW ================= -->
+      <div class="view" id="view-settings">
+        <div class="card">
+          <h3>Store profile</h3>
+          <p class="card-sub">Shown on printed bills and the sidebar</p>
+          <div class="form-grid">
+            <div class="form-field"><label>Store name</label><input type="text" id="set-store-name"></div>
+            <div class="form-field"><label>Owner name</label><input type="text" id="set-owner-name"></div>
+            <div class="form-field"><label>Phone</label><input type="text" id="set-phone"></div>
+            <div class="form-field"><label>GST number (optional)</label><input type="text" id="set-gst"></div>
+            <div class="form-field full"><label>Address</label><textarea id="set-address" rows="2"></textarea></div>
+          </div>
+          <div class="success-text" id="set-profile-success"></div>
+          <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+            <button class="btn btn-primary" id="save-profile-btn">Save profile</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Change password</h3>
+          <p class="card-sub">Update the password used to sign in to this counter</p>
+          <div class="form-grid">
+            <div class="form-field full"><label>Current password</label><input type="password" id="pw-current"></div>
+            <div class="form-field"><label>New password</label><input type="password" id="pw-new"></div>
+            <div class="form-field"><label>Confirm new password</label><input type="password" id="pw-confirm"></div>
+          </div>
+          <div class="error-text" id="pw-error"></div>
+          <div class="success-text" id="pw-success"></div>
+          <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+            <button class="btn btn-primary" id="pw-save-btn">Update password</button>
+          </div>
+        </div>
+
+        <div class="card" style="border-color:var(--danger); background:var(--danger-bg);">
+          <h3 style="color:var(--danger);">Reset all data</h3>
+          <p class="card-sub" style="color:var(--danger); opacity:0.85;">Clears items, bills, stock-in records and staff from this device. This cannot be undone.</p>
+          <button class="btn btn-danger-ghost" id="reset-data-btn">Reset all data</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit item modal -->
+<div class="overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-head"><h2 id="modal-title">Add item</h2>
+      <button class="modal-close" id="modal-close-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field full"><label>Item name</label><input type="text" id="f-name" placeholder="e.g. Anarkali Kurti"><span class="error-text" id="err-name"></span></div>
+        <div class="form-field full"><label>Category</label><select id="f-category"></select></div>
+        <div class="form-field"><label>Color</label><input type="text" id="f-color" placeholder="e.g. Maroon"></div>
+        <div class="form-field"><label>Size (optional)</label><input type="text" id="f-size" placeholder="e.g. M / 32 / Free"></div>
+        <div class="form-field full">
+          <label>Sold by</label>
+          <div class="unit-toggle" id="f-unit-toggle">
+            <button type="button" data-unit="Piece" class="active">Piece</button>
+            <button type="button" data-unit="Meter">Meter</button>
+          </div>
+        </div>
+        <div class="form-field"><label>Selling price / unit (₹)</label><input type="number" id="f-price" min="0" step="0.01" placeholder="0.00"><span class="error-text" id="err-price"></span></div>
+        <div class="form-field"><label>Current stock</label><input type="number" id="f-stock" min="0" step="0.1" placeholder="0"><span class="error-text" id="err-stock"></span></div>
+        <div class="form-field full"><label>Low stock alert below</label><input type="number" id="f-threshold" min="0" step="0.1" placeholder="10"></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" id="cancel-btn">Cancel</button><button class="btn btn-primary" id="save-btn">Save item</button></div>
+  </div>
+</div>
+
+<!-- Bill print/view modal -->
+<div class="overlay" id="bill-view-overlay">
+  <div class="modal wide">
+    <div class="modal-head"><h2>Bill</h2>
+      <button class="modal-close" id="bill-view-close-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body" id="bill-print-area"></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="mark-paid-btn">Mark as paid</button>
+      <button class="btn btn-gold" id="print-bill-btn">Print</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit staff modal -->
+<div class="overlay" id="staff-modal-overlay">
+  <div class="modal">
+    <div class="modal-head"><h2 id="staff-modal-title">Add staff</h2>
+      <button class="modal-close" id="staff-modal-close-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field full"><label>Full name</label><input type="text" id="sf-name" placeholder="e.g. Priya Ramesh"><span class="error-text" id="err-staff-name"></span></div>
+        <div class="form-field"><label>Role</label>
+          <select id="sf-role">
+            <option>Cashier</option>
+            <option>Sales Associate</option>
+            <option>Tailor</option>
+            <option>Manager</option>
+            <option>Owner</option>
+          </select>
+        </div>
+        <div class="form-field"><label>Phone</label><input type="text" id="sf-phone" placeholder="10-digit mobile"></div>
+        <div class="form-field full">
+          <label>Status</label>
+          <label class="switch" style="margin-top:4px;">
+            <input type="checkbox" id="sf-status" checked>
+            <span class="track"></span>
+            <span id="sf-status-label">Active</span>
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" id="staff-cancel-btn">Cancel</button><button class="btn btn-primary" id="staff-save-btn">Save staff</button></div>
+  </div>
+</div>
+
+<div id="print-root"></div>
+
+<script>
+(function(){
+  var ITEMS_KEY = 'fr_items';
+  var BILLS_KEY = 'fr_bills';
+  var STOCKIN_KEY = 'fr_stockins';
+  var STAFF_KEY = 'fr_staff';
+  var SETTINGS_KEY = 'fr_settings';
+  var AUTH_KEY = 'fr_auth';
+  var SESSION_KEY = 'fr_session';
+  var LAST_VIEW_KEY = 'fr_last_view';
+
+  // category -> { unit default, color }
+  var CATEGORIES = {
+    'Saree':          { unit:'Piece', color:'green' },
+    'Chudithar':      { unit:'Piece', color:'pink' },
+    'Kurti':          { unit:'Piece', color:'pink' },
+    'Leggings':       { unit:'Piece', color:'blue' },
+    'Tops':           { unit:'Piece', color:'blue' },
+    'Jeans':          { unit:'Piece', color:'gold' },
+    'Salwar Set':     { unit:'Piece', color:'pink' },
+    'Blouse':         { unit:'Piece', color:'pink' },
+    'Dress Material': { unit:'Meter', color:'green' },
+    'Shirting':       { unit:'Meter', color:'blue' },
+    'Suiting':        { unit:'Meter', color:'blue' },
+    'Cotton Fabric':  { unit:'Meter', color:'green' },
+    'Silk Fabric':    { unit:'Meter', color:'gold' },
+    'Linen':          { unit:'Meter', color:'green' },
+    'Synthetic':      { unit:'Meter', color:'blue' },
+    'Others':         { unit:'Piece', color:'gray' }
+  };
+  var CAT_COLOR_HEX = { green:'#2c7849', pink:'#8a3b6d', blue:'#2f5f8f', gold:'#a8791f', gray:'#93998c' };
+  var CAT_COLOR_BG = { green:'var(--forest-100)', pink:'var(--plum-bg)', blue:'var(--blue-bg)', gold:'var(--gold-100)', gray:'#efece1' };
+  var CAT_COLOR_TEXT = { green:'var(--forest-800)', pink:'var(--plum)', blue:'var(--blue)', gold:'var(--gold-600)', gray:'var(--ink-soft)' };
+  var PALETTE = ['#2c7849','#a8791f','#2f5f8f','#8a3b6d','#a63d3d','#5c6558','#3a9159','#c99a3a'];
+
+  var items = [], bills = [], stockIns = [], staff = [];
+  var settings = { storeName:'Four Route', ownerName:'Sulaiman', phone:'', address:'', gst:'' };
+  var editingId = null, editingStaffId = null;
+  var billLineSeq = 0;
+  var activeBillId = null;
+  var pendingUnit = 'Piece';
+
+  /* ================= AUTH ================= */
+  function getAuth(){
+    try{ var r = JSON.parse(localStorage.getItem(AUTH_KEY)); if(r && r.username && r.password) return r; }catch(e){}
+    var def = { username:'admin', password:'admin123' };
+    localStorage.setItem(AUTH_KEY, JSON.stringify(def));
+    return def;
+  }
+  function saveAuth(a){ localStorage.setItem(AUTH_KEY, JSON.stringify(a)); }
+
+  var appShellEl = null; // assigned on DOM ready below
+
+  function showLoginScreen(){
+    document.getElementById('app-shell').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'flex';
+  }
+  function showPublicBilling(){
+    document.getElementById('login-screen').style.display = 'none';
+    var shell = document.getElementById('app-shell');
+    shell.style.display = 'flex';
+    shell.classList.add('public-mode');
+    document.getElementById('topbar-login-btn').style.display = 'inline-flex';
+    document.getElementById('topbar-brand').style.display = 'flex';
+    loadAll();
+    activateView('billing');
+  }
+  function showApp(){
+    document.getElementById('login-screen').style.display = 'none';
+    var shell = document.getElementById('app-shell');
+    shell.style.display = 'flex';
+    shell.classList.remove('public-mode');
+    document.getElementById('topbar-login-btn').style.display = 'none';
+    document.getElementById('topbar-brand').style.display = 'none';
+    var auth = getAuth();
+    document.getElementById('sb-username-label').textContent = auth.username;
+    document.getElementById('sb-avatar').textContent = auth.username.charAt(0).toUpperCase();
+    loadAll();
+    var last = localStorage.getItem(LAST_VIEW_KEY) || 'dashboard';
+    if(!VIEW_META[last]) last = 'dashboard';
+    activateView(last);
+  }
+
+  document.getElementById('login-pw-toggle').addEventListener('click', function(){
+    var inp = document.getElementById('login-password');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  });
+
+  document.getElementById('login-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var u = document.getElementById('login-username').value.trim();
+    var p = document.getElementById('login-password').value;
+    var auth = getAuth();
+    var errEl = document.getElementById('login-error');
+    if(u === auth.username && p === auth.password){
+      errEl.classList.remove('show'); errEl.textContent = '';
+      sessionStorage.setItem(SESSION_KEY, '1');
+      showApp();
+    } else {
+      errEl.textContent = 'Incorrect username or password. Try again.';
+      errEl.classList.add('show');
+    }
+  });
+
+  document.getElementById('login-back-btn').addEventListener('click', function(){
+    document.getElementById('login-error').classList.remove('show');
+    document.getElementById('login-error').textContent = '';
+    showPublicBilling();
+  });
+
+  document.getElementById('topbar-login-btn').addEventListener('click', function(){
+    showLoginScreen();
+  });
+
+  document.getElementById('logout-btn').addEventListener('click', function(){
+    sessionStorage.removeItem(SESSION_KEY);
+    document.getElementById('login-password').value = '';
+    showPublicBilling();
+  });
+
+  /* ================= Helpers ================= */
+  function uid(prefix){ return (prefix||'it') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,7); }
+  function fmtMoney(n){ return '₹' + Number(n||0).toLocaleString('en-IN', { maximumFractionDigits:0 }); }
+  function fmtQty(n, unit){ return Number(n||0).toLocaleString('en-IN', { maximumFractionDigits:1 }) + (unit === 'Meter' ? ' m' : ' pcs'); }
+  function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function catMeta(cat){ return CATEGORIES[cat] || { unit:'Piece', color:'gray' }; }
+  function catInitial(cat){ return (cat||'?').trim().charAt(0).toUpperCase(); }
+  function dateKey(iso){ var d = new Date(iso); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+
+  function seedItems(){
+    return [
+      { id: uid('it'), name:'Kanchipuram Silk Saree', category:'Saree', color:'Maroon', size:'', unit:'Piece', price:2400, stock:18, threshold:5 },
+      { id: uid('it'), name:'Anarkali Kurti', category:'Kurti', color:'Teal', size:'M', unit:'Piece', price:850, stock:4, threshold:6 },
+      { id: uid('it'), name:'Straight Fit Jeans', category:'Jeans', color:'Indigo Blue', size:'32', unit:'Piece', price:1100, stock:12, threshold:5 },
+      { id: uid('it'), name:'Cotton Leggings', category:'Leggings', color:'Black', size:'Free', unit:'Piece', price:280, stock:30, threshold:10 },
+      { id: uid('it'), name:'Linen Shirting', category:'Shirting', color:'Beige', size:'', unit:'Meter', price:320, stock:40, threshold:10 },
+      { id: uid('it'), name:'Poly-Cotton Suiting', category:'Suiting', color:'Charcoal Grey', size:'', unit:'Meter', price:410, stock:8, threshold:12 }
+    ];
+  }
+  function seedStaff(){
+    return [
+      { id: uid('st'), name:'Rahim Sulaiman', role:'Owner', phone:'9876500001', joined:'2019-04-01', status:'Active' },
+      { id: uid('st'), name:'Priya Ramesh', role:'Manager', phone:'9876500002', joined:'2021-06-12', status:'Active' },
+      { id: uid('st'), name:'Anitha Kumar', role:'Cashier', phone:'9876500003', joined:'2022-11-03', status:'Active' },
+      { id: uid('st'), name:'Suresh Babu', role:'Sales Associate', phone:'9876500004', joined:'2023-02-20', status:'Inactive' }
+    ];
+  }
+
+  function loadJSON(key, fallbackFn){
+    try{ var raw = localStorage.getItem(key); if(raw) return JSON.parse(raw); }catch(e){}
+    var val = fallbackFn();
+    localStorage.setItem(key, JSON.stringify(val));
+    return val;
+  }
+  function saveItems(){ localStorage.setItem(ITEMS_KEY, JSON.stringify(items)); }
+  function saveBills(){ localStorage.setItem(BILLS_KEY, JSON.stringify(bills)); }
+  function saveStockIns(){ localStorage.setItem(STOCKIN_KEY, JSON.stringify(stockIns)); }
+  function saveStaff(){ localStorage.setItem(STAFF_KEY, JSON.stringify(staff)); }
+  function saveSettings(){ localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }
+
+  function loadAll(){
+    items = loadJSON(ITEMS_KEY, seedItems);
+    items.forEach(function(i){ if(!i.unit) i.unit = catMeta(i.category).unit; });
+    bills = loadJSON(BILLS_KEY, function(){ return []; });
+    stockIns = loadJSON(STOCKIN_KEY, function(){ return []; });
+    staff = loadJSON(STAFF_KEY, seedStaff);
+    var s = loadJSON(SETTINGS_KEY, function(){ return settings; });
+    settings = s;
+    document.getElementById('sb-store-name').textContent = (settings.storeName || 'FOUR ROUTE').toUpperCase();
+    document.getElementById('topbar-brand-name').textContent = (settings.storeName || 'FOUR ROUTE').toUpperCase();
+
+    buildCategorySelects();
+    renderInventory();
+    renderBills();
+    renderStockIn();
+    renderStaff();
+    resetBillingForm();
+    updatePendingBadge();
+    fillSettingsForm();
+    renderDashboard();
+    initReportDefaults();
+    renderReport();
+  }
+
+  document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+  var VIEW_META = {
+    dashboard: { title:'Dashboard', sub:'How the store is doing at a glance' },
+    inventory: { title:'Stock', sub:'Every fabric and garment, current stock and status' },
+    billing:   { title:'New bill', sub:'Create an invoice and update stock automatically' },
+    bills:     { title:'Bills', sub:'Every invoice generated, with payment status' },
+    stockin:   { title:'Stock in', sub:'Log new stock received from suppliers' },
+    report:    { title:'Sales report', sub:'Filter and export sales for any date range' },
+    staff:     { title:'Staff', sub:'Manage who works on the floor and their status' },
+    settings:  { title:'Settings', sub:'Store profile, password and data' }
+  };
+
+  function buildCategorySelects(){
+    var opts = Object.keys(CATEGORIES).map(function(c){ return '<option value="'+c+'">'+c+'</option>'; }).join('');
+    document.getElementById('f-category').innerHTML = opts;
+  }
+
+  /* ---------------- Nav ---------------- */
+  function activateView(v){
+    if(!VIEW_META[v]) v = 'billing';
+    document.querySelectorAll('.sb-item[data-view]').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-view') === v); });
+    document.querySelectorAll('.view').forEach(function(x){ x.classList.remove('active'); });
+    document.getElementById('view-' + v).classList.add('active');
+    document.getElementById('view-title').textContent = VIEW_META[v].title;
+    document.getElementById('view-subtitle').textContent = VIEW_META[v].sub;
+    if(v === 'billing'){ refreshBillItemSelects(); fitBillingLayout(); }
+    if(v === 'stockin') refreshStockInSelect();
+    if(v === 'dashboard') renderDashboard();
+    if(v === 'report') renderReport();
+    document.querySelector('.shell').classList.toggle('shell-full', v === 'billing');
+    var isPublic = document.getElementById('app-shell').classList.contains('public-mode');
+    if(!isPublic) localStorage.setItem(LAST_VIEW_KEY, v);
+  }
+  document.querySelectorAll('.sb-item[data-view]').forEach(function(btn){
+    btn.addEventListener('click', function(){ activateView(btn.getAttribute('data-view')); });
+  });
+
+  /* ---------------- Inventory view ---------------- */
+  var activeCategoryChip = '';
+  function renderChips(){
+    var counts = {};
+    items.forEach(function(i){ counts[i.category] = (counts[i.category]||0) + 1; });
+    var cats = Object.keys(counts).sort();
+    var html = '<button class="chip'+(activeCategoryChip===''?' active':'')+'" data-cat="">All items <span style="opacity:.6;">'+items.length+'</span></button>';
+    html += cats.map(function(c){
+      var meta = catMeta(c);
+      var dotColor = CAT_COLOR_HEX[meta.color] || '#93998c';
+      return '<button class="chip'+(activeCategoryChip===c?' active':'')+'" data-cat="'+escapeHtml(c)+'"><span class="dot" style="background:'+dotColor+';"></span>'+escapeHtml(c)+' <span style="opacity:.6;">'+counts[c]+'</span></button>';
+    }).join('');
+    document.getElementById('chip-row').innerHTML = html;
+    document.querySelectorAll('#chip-row .chip').forEach(function(chip){
+      chip.addEventListener('click', function(){ activeCategoryChip = chip.getAttribute('data-cat'); renderChips(); renderInventory(); });
+    });
+  }
+
+  function getFilteredItems(){
+    var q = document.getElementById('item-search-input').value.trim().toLowerCase();
+    var stockFilter = document.getElementById('item-stock-filter').value;
+    return items.filter(function(i){
+      var matchesQ = !q || i.name.toLowerCase().indexOf(q) > -1 || (i.color||'').toLowerCase().indexOf(q) > -1;
+      var matchesCat = !activeCategoryChip || i.category === activeCategoryChip;
+      var matchesStock = !stockFilter || (stockFilter === 'low' && Number(i.stock) <= Number(i.threshold));
+      return matchesQ && matchesCat && matchesStock;
+    });
+  }
+
+  function renderInventory(){
+    renderChips();
+    var body = document.getElementById('items-table-body');
+    var filtered = getFilteredItems();
+    var empty = document.getElementById('empty-state');
+    if(filtered.length === 0){ body.innerHTML = ''; empty.style.display = 'block'; }
+    else{
+      empty.style.display = 'none';
+      body.innerHTML = filtered.map(function(i){
+        var meta = catMeta(i.category);
+        var low = Number(i.stock) <= Number(i.threshold);
+        return (
+          '<tr>' +
+            '<td><div class="item-cell"><div class="item-icon" style="background:'+CAT_COLOR_BG[meta.color]+'; color:'+CAT_COLOR_TEXT[meta.color]+';">'+catInitial(i.category)+'</div>' +
+              '<div><div class="item-name">'+escapeHtml(i.name)+'</div><div class="item-code">'+escapeHtml(i.unit)+'</div></div></div></td>' +
+            '<td class="cat-tag">'+escapeHtml(i.category)+'</td>' +
+            '<td>'+escapeHtml(i.color||'—')+(i.size?' · '+escapeHtml(i.size):'')+'</td>' +
+            '<td>'+fmtMoney(i.price)+'</td>' +
+            '<td>'+fmtQty(i.stock, i.unit)+'</td>' +
+            '<td>'+(low ? '<span class="badge badge-low">Low stock</span>' : '<span class="badge">In stock</span>')+'</td>' +
+            '<td><div class="row-actions">' +
+              '<button class="icon-btn" data-edit="'+i.id+'" title="Edit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg></button>' +
+              '<button class="icon-btn del" data-del="'+i.id+'" title="Delete"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg></button>' +
+            '</div></td>' +
+          '</tr>'
+        );
+      }).join('');
+    }
+    document.getElementById('stat-items').textContent = items.length;
+    var pieces = items.filter(function(i){ return i.unit==='Piece'; }).reduce(function(a,i){ return a+Number(i.stock); },0);
+    var meters = items.filter(function(i){ return i.unit==='Meter'; }).reduce(function(a,i){ return a+Number(i.stock); },0);
+    document.getElementById('stat-stock').textContent = Math.round(pieces)+' pcs · '+Math.round(meters)+' m';
+    var value = items.reduce(function(a,i){ return a + Number(i.stock)*Number(i.price); },0);
+    document.getElementById('stat-value').textContent = fmtMoney(value);
+    document.getElementById('stat-low').textContent = items.filter(function(i){ return Number(i.stock) <= Number(i.threshold); }).length;
+  }
+  document.getElementById('item-search-input').addEventListener('input', renderInventory);
+  document.getElementById('item-stock-filter').addEventListener('change', renderInventory);
+
+  /* ---------------- Item modal ---------------- */
+  var overlay = document.getElementById('modal-overlay');
+  function openModal(id){
+    editingId = id || null;
+    document.getElementById('err-name').textContent = '';
+    document.getElementById('err-price').textContent = '';
+    document.getElementById('err-stock').textContent = '';
+    if(id){
+      var item = items.find(function(i){ return i.id === id; });
+      document.getElementById('modal-title').textContent = 'Edit item';
+      document.getElementById('f-name').value = item.name;
+      document.getElementById('f-category').value = item.category;
+      document.getElementById('f-color').value = item.color || '';
+      document.getElementById('f-size').value = item.size || '';
+      document.getElementById('f-price').value = item.price;
+      document.getElementById('f-stock').value = item.stock;
+      document.getElementById('f-threshold').value = item.threshold;
+      setUnitToggle(item.unit);
+    } else {
+      document.getElementById('modal-title').textContent = 'Add item';
+      document.getElementById('f-name').value = '';
+      document.getElementById('f-category').value = Object.keys(CATEGORIES)[0];
+      document.getElementById('f-color').value = '';
+      document.getElementById('f-size').value = '';
+      document.getElementById('f-price').value = '';
+      document.getElementById('f-stock').value = '';
+      document.getElementById('f-threshold').value = '';
+      setUnitToggle('Piece');
+    }
+    overlay.classList.add('open');
+  }
+  function closeModal(){ overlay.classList.remove('open'); editingId = null; }
+  function setUnitToggle(unit){
+    pendingUnit = unit;
+    document.querySelectorAll('#f-unit-toggle button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-unit') === unit); });
+  }
+  document.querySelectorAll('#f-unit-toggle button').forEach(function(b){ b.addEventListener('click', function(){ setUnitToggle(b.getAttribute('data-unit')); }); });
+  document.getElementById('add-item-btn').addEventListener('click', function(){ openModal(null); });
+  document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+  document.getElementById('cancel-btn').addEventListener('click', closeModal);
+  overlay.addEventListener('click', function(e){ if(e.target === overlay) closeModal(); });
+
+  document.getElementById('items-table-body').addEventListener('click', function(e){
+    var editBtn = e.target.closest('button[data-edit]');
+    var delBtn = e.target.closest('button[data-del]');
+    if(editBtn) openModal(editBtn.getAttribute('data-edit'));
+    if(delBtn){
+      var id = delBtn.getAttribute('data-del');
+      if(confirm('Delete this item? This cannot be undone.')){
+        items = items.filter(function(i){ return i.id !== id; });
+        saveItems(); renderInventory(); refreshBillItemSelects(); refreshStockInSelect();
+      }
+    }
+  });
+
+  document.getElementById('save-btn').addEventListener('click', function(){
+    var name = document.getElementById('f-name').value.trim();
+    var category = document.getElementById('f-category').value;
+    var color = document.getElementById('f-color').value.trim();
+    var size = document.getElementById('f-size').value.trim();
+    var price = parseFloat(document.getElementById('f-price').value);
+    var stock = parseFloat(document.getElementById('f-stock').value);
+    var threshold = parseFloat(document.getElementById('f-threshold').value) || 10;
+    var hasError = false;
+    if(!name){ document.getElementById('err-name').textContent = 'Enter an item name.'; hasError = true; }
+    if(isNaN(price) || price < 0){ document.getElementById('err-price').textContent = 'Enter a valid price.'; hasError = true; }
+    if(isNaN(stock) || stock < 0){ document.getElementById('err-stock').textContent = 'Enter a valid stock amount.'; hasError = true; }
+    if(hasError) return;
+    if(editingId){
+      var item = items.find(function(i){ return i.id === editingId; });
+      item.name=name; item.category=category; item.color=color; item.size=size; item.unit=pendingUnit; item.price=price; item.stock=stock; item.threshold=threshold;
+    } else {
+      items.push({ id: uid('it'), name:name, category:category, color:color, size:size, unit:pendingUnit, price:price, stock:stock, threshold:threshold });
+    }
+    saveItems(); closeModal(); renderInventory(); refreshBillItemSelects(); refreshStockInSelect();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key==='Escape'){
+      if(overlay.classList.contains('open')) closeModal();
+      if(billViewOverlay.classList.contains('open')) closeBillView();
+      if(staffOverlay.classList.contains('open')) closeStaffModal();
+    }
+  });
+
+  /* ---------------- Billing view ---------------- */
+  function itemOptionsHtml(){
+    return '<option value="">Select item...</option>' + items.map(function(i){
+      return '<option value="'+i.id+'">'+escapeHtml(i.name)+' ('+fmtQty(i.stock,i.unit)+' avail.)</option>';
+    }).join('');
+  }
+  function refreshBillItemSelects(){
+    document.querySelectorAll('.bill-line-row select.line-item-select').forEach(function(sel){
+      var current = sel.value; sel.innerHTML = itemOptionsHtml(); if(current) sel.value = current;
+    });
+  }
+  function addBillLine(){
+    billLineSeq++;
+    var container = document.getElementById('bill-lines');
+    var row = document.createElement('div');
+    row.className = 'bill-line-row';
+    row.innerHTML =
+      '<select class="line-item-select">' + itemOptionsHtml() + '</select>' +
+      '<input type="number" class="line-qty" min="0" step="0.1" placeholder="0">' +
+      '<input type="number" class="line-rate" min="0" step="0.01" placeholder="0.00">' +
+      '<input type="number" class="line-discount" min="0" step="1" placeholder="0">' +
+      '<div class="line-total" style="font-weight:600;">₹0</div>' +
+      '<button class="line-remove" title="Remove line"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
+    container.appendChild(row);
+    var sel = row.querySelector('.line-item-select'), qtyInput = row.querySelector('.line-qty'),
+        rateInput = row.querySelector('.line-rate'), discInput = row.querySelector('.line-discount');
+    sel.addEventListener('change', function(){
+      var found = items.find(function(i){ return i.id === sel.value; });
+      if(found){ rateInput.value = found.price; qtyInput.setAttribute('placeholder', found.unit==='Meter' ? 'meters' : 'pieces'); }
+      updateLineTotal(row); updateBillSummary();
+    });
+    qtyInput.addEventListener('input', function(){ updateLineTotal(row); updateBillSummary(); });
+    rateInput.addEventListener('input', function(){ updateLineTotal(row); updateBillSummary(); });
+    discInput.addEventListener('input', function(){ updateLineTotal(row); updateBillSummary(); });
+    row.querySelector('.line-remove').addEventListener('click', function(){ row.remove(); updateBillSummary(); });
+    var wrap = document.querySelector('.items-card .bill-lines-wrap');
+    if(wrap) wrap.scrollTop = wrap.scrollHeight;
+  }
+  function updateLineTotal(row){
+    var qty = parseFloat(row.querySelector('.line-qty').value) || 0;
+    var rate = parseFloat(row.querySelector('.line-rate').value) || 0;
+    var disc = parseFloat(row.querySelector('.line-discount').value) || 0;
+    var amount = Math.max(0, qty*rate - disc);
+    row.querySelector('.line-total').textContent = fmtMoney(amount);
+  }
+  function getBillLines(){
+    var rows = Array.from(document.querySelectorAll('#bill-lines .bill-line-row:not(.head)'));
+    return rows.map(function(row){
+      var itemId = row.querySelector('.line-item-select').value;
+      var qty = parseFloat(row.querySelector('.line-qty').value) || 0;
+      var rate = parseFloat(row.querySelector('.line-rate').value) || 0;
+      var discount = parseFloat(row.querySelector('.line-discount').value) || 0;
+      var gross = qty*rate;
+      var total = Math.max(0, gross - discount);
+      var found = items.find(function(i){ return i.id === itemId; });
+      return { itemId:itemId, name: found ? found.name : '', category: found ? found.category : 'Others', unit: found ? found.unit : 'Piece', qty:qty, price:rate, discount:discount, gross:gross, total: total };
+    });
+  }
+  function updateBillSummary(){
+    var lines = getBillLines().filter(function(l){ return l.itemId && l.qty > 0; });
+    var gross = lines.reduce(function(a,l){ return a + l.gross; }, 0);
+    var lineDiscounts = lines.reduce(function(a,l){ return a + Math.min(l.discount, l.gross); }, 0);
+    var subtotal = lines.reduce(function(a,l){ return a + l.total; }, 0);
+    var discount = parseFloat(document.getElementById('b-discount').value) || 0;
+    var total = Math.max(0, subtotal - discount);
+    document.getElementById('sum-gross').textContent = fmtMoney(gross);
+    document.getElementById('sum-line-discount').textContent = '−' + fmtMoney(lineDiscounts);
+    document.getElementById('sum-subtotal').textContent = fmtMoney(subtotal);
+    document.getElementById('sum-discount').textContent = '−' + fmtMoney(discount);
+    document.getElementById('sum-total').textContent = fmtMoney(total);
+    return { subtotal:subtotal, discount:discount, total:total, lines:lines, gross:gross, lineDiscounts:lineDiscounts };
+  }
+  document.getElementById('add-line-btn').addEventListener('click', addBillLine);
+  document.getElementById('b-discount').addEventListener('input', updateBillSummary);
+  document.getElementById('b-status').addEventListener('change', function(){
+    document.getElementById('b-paid-wrap').style.display = this.value === 'Partial' ? 'flex' : 'none';
+  });
+
+  function resetBillingForm(){
+    document.getElementById('b-customer').value = '';
+    document.getElementById('b-phone').value = '';
+    document.getElementById('b-discount').value = 0;
+    document.getElementById('b-status').value = 'Paid';
+    document.getElementById('b-paid').value = '';
+    document.getElementById('b-paid-wrap').style.display = 'none';
+    document.getElementById('err-lines').textContent = '';
+    document.getElementById('bill-lines').innerHTML = '<div class="bill-line-row head"><div>Item</div><div>Qty</div><div>Rate ₹</div><div>Discount ₹</div><div>Amount</div><div></div></div>';
+    addBillLine();
+    updateBillSummary();
+  }
+  document.getElementById('clear-bill-btn').addEventListener('click', resetBillingForm);
+
+  /* live clock shown on the billing page */
+  function tickBillingClock(){
+    var dEl = document.getElementById('bill-clock-date'), tEl = document.getElementById('bill-clock-time');
+    if(!dEl || !tEl) return;
+    var now = new Date();
+    dEl.textContent = now.toLocaleDateString('en-IN', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+    tEl.textContent = now.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  }
+  tickBillingClock();
+  setInterval(tickBillingClock, 1000);
+
+  /* fit the billing view to the viewport so only the items list scrolls */
+  function fitBillingLayout(){
+    var view = document.getElementById('view-billing');
+    if(!view || !view.classList.contains('active')) return;
+    if(window.innerWidth <= 980){ view.style.height = ''; return; }
+    var topbar = document.querySelector('.topbar');
+    var shell = document.querySelector('.shell');
+    if(!topbar || !shell) return;
+    var cs = window.getComputedStyle(shell);
+    var padTop = parseFloat(cs.paddingTop) || 0;
+    var padBottom = parseFloat(cs.paddingBottom) || 0;
+    var available = window.innerHeight - topbar.offsetHeight - padTop - padBottom;
+    view.style.height = Math.max(460, available) + 'px';
+  }
+  window.addEventListener('resize', fitBillingLayout);
+  window.addEventListener('load', fitBillingLayout);
+  if(document.fonts && document.fonts.ready){ document.fonts.ready.then(fitBillingLayout); }
+
+  document.getElementById('generate-bill-btn').addEventListener('click', function(){
+    document.getElementById('err-lines').textContent = '';
+    var summary = updateBillSummary();
+    var validLines = summary.lines;
+    if(validLines.length === 0){ document.getElementById('err-lines').textContent = 'Add at least one item with a quantity.'; return; }
+    for(var k=0;k<validLines.length;k++){
+      var l = validLines[k];
+      var stockItem = items.find(function(i){ return i.id === l.itemId; });
+      if(!stockItem){ document.getElementById('err-lines').textContent = 'One of the selected items no longer exists.'; return; }
+      if(l.qty > Number(stockItem.stock)){
+        document.getElementById('err-lines').textContent = 'Not enough stock for "'+stockItem.name+'" — only '+fmtQty(stockItem.stock, stockItem.unit)+' available.';
+        return;
+      }
+    }
+    var status = document.getElementById('b-status').value;
+    var paidNow = parseFloat(document.getElementById('b-paid').value) || 0;
+    var paidAmount = status === 'Paid' ? summary.total : (status === 'Pending' ? 0 : Math.min(paidNow, summary.total));
+
+    validLines.forEach(function(l){
+      var stockItem = items.find(function(i){ return i.id === l.itemId; });
+      stockItem.stock = Math.round((Number(stockItem.stock) - l.qty) * 10) / 10;
+    });
+    saveItems();
+
+    var billNo = 'FR-' + (1000 + bills.length + 1);
+    var bill = {
+      id: uid('bill'), billNo: billNo, date: new Date().toISOString(),
+      customer: document.getElementById('b-customer').value.trim() || 'Walk-in customer',
+      phone: document.getElementById('b-phone').value.trim(),
+      lines: validLines.map(function(l){ return { itemId:l.itemId, name:l.name, category:l.category, unit:l.unit, qty:l.qty, price:l.price, discount:l.discount, total:l.total }; }),
+      subtotal: summary.subtotal, discount: summary.discount, total: summary.total,
+      status: status, paidAmount: paidAmount, method: document.getElementById('b-method').value
+    };
+    bills.unshift(bill);
+    saveBills();
+    renderInventory(); renderBills(); refreshBillItemSelects(); refreshStockInSelect(); updatePendingBadge();
+    resetBillingForm();
+    openBillView(bill.id);
+  });
+
+  /* ---------------- Bills view ---------------- */
+  function statusBadge(status){
+    var cls = status === 'Paid' ? 'badge-paid' : (status === 'Partial' ? 'badge-partial' : 'badge-pending');
+    return '<span class="badge '+cls+'">'+status+'</span>';
+  }
+  function updatePendingBadge(){
+    var count = bills.filter(function(b){ return b.status !== 'Paid'; }).length;
+    var el = document.getElementById('pending-badge');
+    if(count > 0){ el.style.display='inline-block'; el.textContent = count; } else { el.style.display='none'; }
+  }
+  function getFilteredBills(){
+    var q = document.getElementById('bill-search-input').value.trim().toLowerCase();
+    var status = document.getElementById('bill-status-filter').value;
+    return bills.filter(function(b){
+      var matchesQ = !q || b.customer.toLowerCase().indexOf(q) > -1 || b.billNo.toLowerCase().indexOf(q) > -1;
+      var matchesStatus = !status || b.status === status;
+      return matchesQ && matchesStatus;
+    });
+  }
+  function renderBills(){
+    var body = document.getElementById('bills-table-body');
+    var filtered = getFilteredBills();
+    var empty = document.getElementById('bills-empty-state');
+    if(filtered.length === 0){ body.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display = 'none';
+    body.innerHTML = filtered.map(function(b){
+      var d = new Date(b.date);
+      return (
+        '<tr>' +
+          '<td class="item-name">'+b.billNo+'</td>' +
+          '<td>'+d.toLocaleDateString('en-IN')+'</td>' +
+          '<td>'+escapeHtml(b.customer)+'</td>' +
+          '<td>'+b.lines.length+' item'+(b.lines.length===1?'':'s')+'</td>' +
+          '<td>'+fmtMoney(b.total)+'</td>' +
+          '<td>'+statusBadge(b.status)+'</td>' +
+          '<td><button class="btn btn-ghost btn-sm" data-view-bill="'+b.id+'">View</button></td>' +
+        '</tr>'
+      );
+    }).join('');
+  }
+  document.getElementById('bill-search-input').addEventListener('input', renderBills);
+  document.getElementById('bill-status-filter').addEventListener('change', renderBills);
+  document.getElementById('bills-table-body').addEventListener('click', function(e){
+    var btn = e.target.closest('button[data-view-bill]'); if(!btn) return;
+    openBillView(btn.getAttribute('data-view-bill'));
+  });
+
+  var billViewOverlay = document.getElementById('bill-view-overlay');
+  function buildBillDocHtml(b){
+    var d = new Date(b.date);
+    var linesHtml = b.lines.map(function(l){
+      return '<tr><td>'+escapeHtml(l.name)+'</td><td>'+fmtQty(l.qty,l.unit)+'</td><td>'+fmtMoney(l.price)+'</td><td>'+fmtMoney(l.discount||0)+'</td><td>'+fmtMoney(l.total)+'</td></tr>';
+    }).join('');
+    var due = b.total - b.paidAmount;
+    var contactBits = [settings.address, settings.phone ? ('Ph: '+settings.phone) : '', settings.gst ? ('GSTIN: '+settings.gst) : ''].filter(Boolean);
+    return (
+      '<div class="bill-doc">' +
+        '<div class="bill-doc-head">' +
+          '<div class="eyebrow-tag">Tax Invoice</div>' +
+          '<h2>'+escapeHtml((settings.storeName||'FOUR ROUTE').toUpperCase())+'</h2>' +
+          '<p>Textile &amp; Fashion Store</p>' +
+          (contactBits.length ? '<div class="store-contact">'+escapeHtml(contactBits.join(' · '))+'</div>' : '') +
+        '</div>' +
+        '<div class="bill-meta-grid">' +
+          '<div>Bill no: <strong>'+b.billNo+'</strong></div>' +
+          '<div>Date: <strong>'+d.toLocaleDateString('en-IN')+'</strong></div>' +
+          '<div>Customer: <strong>'+escapeHtml(b.customer)+'</strong></div>' +
+          '<div>Time: <strong>'+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'</strong></div>' +
+          (b.phone ? '<div>Phone: <strong>'+escapeHtml(b.phone)+'</strong></div>' : '<div></div>') +
+        '</div>' +
+        '<table><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Discount</th><th>Amount</th></tr></thead><tbody>'+linesHtml+'</tbody></table>' +
+        '<div class="bill-doc-total-box">' +
+          '<div class="trow"><span>Subtotal</span><span>'+fmtMoney(b.subtotal)+'</span></div>' +
+          '<div class="trow"><span>Additional discount</span><span>−'+fmtMoney(b.discount)+'</span></div>' +
+          '<div class="grand"><span>Total payable</span><span>'+fmtMoney(b.total)+'</span></div>' +
+        '</div>' +
+        '<div class="pay-status-line">Payment: '+statusBadge(b.status)+' via '+escapeHtml(b.method)+' &nbsp;|&nbsp; Paid: '+fmtMoney(b.paidAmount)+(due>0?' &nbsp;|&nbsp; Due: '+fmtMoney(due):'')+'</div>' +
+        '<div class="bill-doc-footer">Thank you for shopping with us — do visit again.</div>' +
+      '</div>'
+    );
+  }
+  function openBillView(billId){
+    activeBillId = billId;
+    var b = bills.find(function(x){ return x.id === billId; }); if(!b) return;
+    document.getElementById('bill-print-area').innerHTML = buildBillDocHtml(b);
+    document.getElementById('mark-paid-btn').style.display = b.status === 'Paid' ? 'none' : 'inline-flex';
+    billViewOverlay.classList.add('open');
+  }
+  function closeBillView(){ billViewOverlay.classList.remove('open'); activeBillId = null; }
+  document.getElementById('bill-view-close-btn').addEventListener('click', closeBillView);
+  billViewOverlay.addEventListener('click', function(e){ if(e.target === billViewOverlay) closeBillView(); });
+  document.getElementById('print-bill-btn').addEventListener('click', function(){
+    var b = bills.find(function(x){ return x.id === activeBillId; }); if(!b) return;
+    document.getElementById('print-root').innerHTML = buildBillDocHtml(b);
+    window.print();
+  });
+  window.addEventListener('afterprint', function(){
+    document.getElementById('print-root').innerHTML = '';
+    resetBillingForm();
+  });
+  document.getElementById('mark-paid-btn').addEventListener('click', function(){
+    var b = bills.find(function(x){ return x.id === activeBillId; }); if(!b) return;
+    b.status = 'Paid'; b.paidAmount = b.total;
+    saveBills(); renderBills(); updatePendingBadge(); renderDashboard(); renderReport(); openBillView(b.id);
+  });
+
+  /* ---------------- Stock in view ---------------- */
+  function refreshStockInSelect(){
+    var sel = document.getElementById('s-item');
+    var current = sel.value;
+    sel.innerHTML = '<option value="">Select existing item...</option>' + items.map(function(i){
+      return '<option value="'+i.id+'">'+escapeHtml(i.name)+' — '+escapeHtml(i.color||'')+'</option>';
+    }).join('');
+    if(current) sel.value = current;
+  }
+  function renderStockIn(){
+    var body = document.getElementById('stockin-table-body');
+    var empty = document.getElementById('stockin-empty-state');
+    if(stockIns.length === 0){ body.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display = 'none';
+    body.innerHTML = stockIns.map(function(s){
+      var d = new Date(s.date);
+      return '<tr><td>'+d.toLocaleDateString('en-IN')+'</td><td class="item-name">'+escapeHtml(s.itemName)+'</td><td>+'+fmtQty(s.qty, s.unit)+'</td><td>'+fmtMoney(s.cost)+'</td><td>'+escapeHtml(s.supplier||'—')+'</td><td>'+escapeHtml(s.notes||'—')+'</td></tr>';
+    }).join('');
+  }
+  document.getElementById('record-stockin-btn').addEventListener('click', function(){
+    document.getElementById('err-stockin').textContent = '';
+    var itemId = document.getElementById('s-item').value;
+    var qty = parseFloat(document.getElementById('s-qty').value);
+    var cost = parseFloat(document.getElementById('s-cost').value);
+    var supplier = document.getElementById('s-supplier').value.trim();
+    var notes = document.getElementById('s-notes').value.trim();
+    if(!itemId){ document.getElementById('err-stockin').textContent = 'Select which item you are restocking.'; return; }
+    if(isNaN(qty) || qty <= 0){ document.getElementById('err-stockin').textContent = 'Enter a valid quantity received.'; return; }
+    var item = items.find(function(i){ return i.id === itemId; }); if(!item) return;
+    item.stock = Math.round((Number(item.stock) + qty) * 10) / 10;
+    saveItems();
+    stockIns.unshift({ id: uid('si'), date: new Date().toISOString(), itemId:itemId, itemName:item.name, unit:item.unit, qty:qty, cost: isNaN(cost)?0:cost, supplier:supplier, notes:notes });
+    saveStockIns();
+    document.getElementById('s-qty').value=''; document.getElementById('s-cost').value=''; document.getElementById('s-supplier').value=''; document.getElementById('s-notes').value='';
+    renderInventory(); renderStockIn(); refreshBillItemSelects();
+  });
+
+  /* ================= DASHBOARD ================= */
+  function renderDashboard(){
+    var totalRevenue = bills.reduce(function(a,b){ return a + b.total; }, 0);
+    document.getElementById('d-revenue').textContent = fmtMoney(totalRevenue);
+    document.getElementById('d-revenue-sub').textContent = 'from ' + bills.length + ' bill' + (bills.length===1?'':'s');
+
+    var todayKey = dateKey(new Date().toISOString());
+    var todaysBills = bills.filter(function(b){ return dateKey(b.date) === todayKey; });
+    var todaysTotal = todaysBills.reduce(function(a,b){ return a + b.total; }, 0);
+    document.getElementById('d-today').textContent = fmtMoney(todaysTotal);
+    document.getElementById('d-today-sub').textContent = todaysBills.length + ' bill' + (todaysBills.length===1?'':'s') + ' today';
+
+    document.getElementById('d-avg').textContent = fmtMoney(bills.length ? totalRevenue / bills.length : 0);
+
+    var unpaid = bills.filter(function(b){ return b.status !== 'Paid'; });
+    var pendingAmt = unpaid.reduce(function(a,b){ return a + (b.total - b.paidAmount); }, 0);
+    document.getElementById('d-pending').textContent = fmtMoney(pendingAmt);
+    document.getElementById('d-pending-sub').textContent = unpaid.length + ' bill' + (unpaid.length===1?'':'s') + ' unpaid';
+
+    // last 7 days bar chart
+    var days = [];
+    for(var i=6;i>=0;i--){
+      var d = new Date(); d.setDate(d.getDate()-i);
+      days.push({ key: dateKey(d.toISOString()), label: d.toLocaleDateString('en-IN',{weekday:'short'}), total:0 });
+    }
+    bills.forEach(function(b){
+      var k = dateKey(b.date);
+      var day = days.find(function(x){ return x.key === k; });
+      if(day) day.total += b.total;
+    });
+    var maxVal = Math.max.apply(null, days.map(function(d){ return d.total; }).concat([1]));
+    document.getElementById('revenue-bar-chart').innerHTML = days.map(function(d){
+      var h = Math.max(4, Math.round((d.total/maxVal)*150));
+      return '<div class="bar-col"><div class="bar-val">'+(d.total>0?fmtMoney(d.total):'')+'</div><div class="bar" style="height:'+h+'px;" title="'+fmtMoney(d.total)+'"></div><div class="bar-label">'+d.label+'</div></div>';
+    }).join('');
+
+    // category revenue breakdown
+    var catTotals = {};
+    bills.forEach(function(b){
+      b.lines.forEach(function(l){
+        var cat = l.category || 'Others';
+        catTotals[cat] = (catTotals[cat]||0) + l.total;
+      });
+    });
+    var catEntries = Object.keys(catTotals).map(function(c){ return { cat:c, val:catTotals[c] }; }).sort(function(a,b){ return b.val-a.val; });
+    var catTotalSum = catEntries.reduce(function(a,e){ return a+e.val; }, 0);
+    if(catEntries.length === 0){
+      document.getElementById('cat-stacked-bar').innerHTML = '';
+      document.getElementById('cat-legend').innerHTML = '<div style="color:var(--ink-faint); font-size:13px;">No sales recorded yet.</div>';
+    } else {
+      document.getElementById('cat-stacked-bar').innerHTML = catEntries.map(function(e,idx){
+        var pct = catTotalSum ? (e.val/catTotalSum*100) : 0;
+        return '<div class="stacked-seg" style="width:'+pct+'%; background:'+PALETTE[idx%PALETTE.length]+';" title="'+escapeHtml(e.cat)+': '+fmtMoney(e.val)+'"></div>';
+      }).join('');
+      document.getElementById('cat-legend').innerHTML = catEntries.slice(0,6).map(function(e,idx){
+        var pct = catTotalSum ? Math.round(e.val/catTotalSum*100) : 0;
+        return '<div class="legend-row"><span class="sw" style="background:'+PALETTE[idx%PALETTE.length]+';"></span><span class="lname">'+escapeHtml(e.cat)+'</span><span class="lval">'+fmtMoney(e.val)+' · '+pct+'%</span></div>';
+      }).join('');
+    }
+
+    // top items by revenue
+    var itemTotals = {};
+    bills.forEach(function(b){
+      b.lines.forEach(function(l){
+        var key = l.name;
+        if(!itemTotals[key]) itemTotals[key] = { name:l.name, qty:0, revenue:0, unit:l.unit };
+        itemTotals[key].qty += l.qty;
+        itemTotals[key].revenue += l.total;
+      });
+    });
+    var topItems = Object.keys(itemTotals).map(function(k){ return itemTotals[k]; }).sort(function(a,b){ return b.revenue-a.revenue; }).slice(0,5);
+    if(topItems.length === 0){
+      document.getElementById('top-items-list').innerHTML = '<div style="color:var(--ink-faint); font-size:13px; padding:10px 0;">No sales recorded yet.</div>';
+    } else {
+      document.getElementById('top-items-list').innerHTML = topItems.map(function(it,idx){
+        return '<div class="top-item-row"><div class="top-item-rank">'+(idx+1)+'</div><div><div class="top-item-name">'+escapeHtml(it.name)+'</div><div class="top-item-sub">'+fmtQty(it.qty, it.unit)+' sold</div></div><div class="top-item-rev" style="margin-left:auto;">'+fmtMoney(it.revenue)+'</div></div>';
+      }).join('');
+    }
+
+    // attention list: low stock + pending bills
+    var lowStockItems = items.filter(function(i){ return Number(i.stock) <= Number(i.threshold); }).slice(0,3);
+    var pendingBillsTop = bills.filter(function(b){ return b.status !== 'Paid'; }).slice(0,3);
+    var attnHtml = '';
+    lowStockItems.forEach(function(i){
+      attnHtml += '<div class="top-item-row"><div class="top-item-rank" style="background:var(--danger-bg); color:var(--danger);">!</div><div><div class="top-item-name">'+escapeHtml(i.name)+'</div><div class="top-item-sub">Only '+fmtQty(i.stock,i.unit)+' left</div></div><div class="top-item-rev" style="margin-left:auto;"><span class="badge badge-low">Restock</span></div></div>';
+    });
+    pendingBillsTop.forEach(function(b){
+      attnHtml += '<div class="top-item-row"><div class="top-item-rank" style="background:var(--amber-bg); color:var(--amber);">₹</div><div><div class="top-item-name">'+escapeHtml(b.customer)+' · '+b.billNo+'</div><div class="top-item-sub">Due '+fmtMoney(b.total-b.paidAmount)+'</div></div><div class="top-item-rev" style="margin-left:auto;">'+statusBadge(b.status)+'</div></div>';
+    });
+    document.getElementById('attention-list').innerHTML = attnHtml || '<div style="color:var(--ink-faint); font-size:13px; padding:10px 0;">All caught up — nothing needs attention.</div>';
+  }
+
+  /* ================= SALES REPORT ================= */
+  function initReportDefaults(){
+    var toEl = document.getElementById('r-to'), fromEl = document.getElementById('r-from');
+    if(!toEl.value){
+      var today = new Date();
+      var monthAgo = new Date(); monthAgo.setDate(monthAgo.getDate()-30);
+      toEl.value = today.toISOString().slice(0,10);
+      fromEl.value = monthAgo.toISOString().slice(0,10);
+    }
+  }
+  function getFilteredReportBills(){
+    var from = document.getElementById('r-from').value;
+    var to = document.getElementById('r-to').value;
+    var status = document.getElementById('r-status').value;
+    return bills.filter(function(b){
+      var k = dateKey(b.date);
+      var matchesFrom = !from || k >= from;
+      var matchesTo = !to || k <= to;
+      var matchesStatus = !status || b.status === status;
+      return matchesFrom && matchesTo && matchesStatus;
+    });
+  }
+  function renderReport(){
+    var filtered = getFilteredReportBills();
+    var total = filtered.reduce(function(a,b){ return a+b.total; },0);
+    var collected = filtered.reduce(function(a,b){ return a+b.paidAmount; },0);
+    var due = total - collected;
+    document.getElementById('r-count').textContent = filtered.length;
+    document.getElementById('r-total').textContent = fmtMoney(total);
+    document.getElementById('r-collected').textContent = fmtMoney(collected);
+    document.getElementById('r-due').textContent = fmtMoney(due);
+
+    var body = document.getElementById('report-table-body');
+    var empty = document.getElementById('report-empty-state');
+    if(filtered.length === 0){ body.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display = 'none';
+    body.innerHTML = filtered.map(function(b){
+      var d = new Date(b.date);
+      return '<tr><td class="item-name">'+b.billNo+'</td><td>'+d.toLocaleDateString('en-IN')+'</td><td>'+escapeHtml(b.customer)+'</td><td>'+escapeHtml(b.method)+'</td><td>'+fmtMoney(b.total)+'</td><td>'+fmtMoney(b.paidAmount)+'</td><td>'+statusBadge(b.status)+'</td></tr>';
+    }).join('');
+  }
+  ['r-from','r-to','r-status'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', renderReport);
+    document.getElementById(id).addEventListener('change', renderReport);
+  });
+  document.getElementById('r-clear-btn').addEventListener('click', function(){
+    document.getElementById('r-status').value = '';
+    initReportDefaultsForce();
+    renderReport();
+  });
+  function initReportDefaultsForce(){
+    var today = new Date();
+    var monthAgo = new Date(); monthAgo.setDate(monthAgo.getDate()-30);
+    document.getElementById('r-to').value = today.toISOString().slice(0,10);
+    document.getElementById('r-from').value = monthAgo.toISOString().slice(0,10);
+  }
+  document.getElementById('r-export-btn').addEventListener('click', function(){
+    var filtered = getFilteredReportBills();
+    var rows = [['Bill No','Date','Customer','Phone','Method','Subtotal','Discount','Total','Paid','Status']];
+    filtered.forEach(function(b){
+      rows.push([b.billNo, new Date(b.date).toLocaleDateString('en-IN'), b.customer, b.phone||'', b.method, b.subtotal, b.discount, b.total, b.paidAmount, b.status]);
+    });
+    var csv = rows.map(function(r){ return r.map(function(v){ var s = String(v==null?'':v); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }).join(','); }).join('\n');
+    var blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'sales-report-'+document.getElementById('r-from').value+'-to-'+document.getElementById('r-to').value+'.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  /* ================= STAFF ================= */
+  function getFilteredStaff(){
+    var q = document.getElementById('staff-search-input').value.trim().toLowerCase();
+    var status = document.getElementById('staff-status-filter').value;
+    return staff.filter(function(s){
+      var matchesQ = !q || s.name.toLowerCase().indexOf(q) > -1 || s.role.toLowerCase().indexOf(q) > -1;
+      var matchesStatus = !status || s.status === status;
+      return matchesQ && matchesStatus;
+    });
+  }
+  function renderStaff(){
+    document.getElementById('st-total').textContent = staff.length;
+    document.getElementById('st-active').textContent = staff.filter(function(s){ return s.status==='Active'; }).length;
+    document.getElementById('st-inactive').textContent = staff.filter(function(s){ return s.status==='Inactive'; }).length;
+
+    var filtered = getFilteredStaff();
+    var body = document.getElementById('staff-table-body');
+    var empty = document.getElementById('staff-empty-state');
+    if(filtered.length === 0){ body.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display = 'none';
+    body.innerHTML = filtered.map(function(s){
+      var joined = s.joined ? new Date(s.joined).toLocaleDateString('en-IN') : '—';
+      return (
+        '<tr>' +
+          '<td class="item-name">'+escapeHtml(s.name)+'</td>' +
+          '<td class="cat-tag">'+escapeHtml(s.role)+'</td>' +
+          '<td>'+escapeHtml(s.phone||'—')+'</td>' +
+          '<td>'+joined+'</td>' +
+          '<td><label class="switch"><input type="checkbox" data-toggle-staff="'+s.id+'" '+(s.status==='Active'?'checked':'')+'><span class="track"></span><span class="'+(s.status==='Active'?'badge badge-active':'badge badge-inactive')+'" style="margin-left:2px;">'+s.status+'</span></label></td>' +
+          '<td><div class="row-actions">' +
+            '<button class="icon-btn" data-edit-staff="'+s.id+'" title="Edit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg></button>' +
+            '<button class="icon-btn del" data-del-staff="'+s.id+'" title="Remove"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg></button>' +
+          '</div></td>' +
+        '</tr>'
+      );
+    }).join('');
+  }
+  document.getElementById('staff-search-input').addEventListener('input', renderStaff);
+  document.getElementById('staff-status-filter').addEventListener('change', renderStaff);
+  document.getElementById('staff-table-body').addEventListener('click', function(e){
+    var editBtn = e.target.closest('button[data-edit-staff]');
+    var delBtn = e.target.closest('button[data-del-staff]');
+    var toggle = e.target.closest('input[data-toggle-staff]');
+    if(editBtn) openStaffModal(editBtn.getAttribute('data-edit-staff'));
+    if(delBtn){
+      var id = delBtn.getAttribute('data-del-staff');
+      if(confirm('Remove this staff member from records?')){
+        staff = staff.filter(function(s){ return s.id !== id; });
+        saveStaff(); renderStaff();
+      }
+    }
+    if(toggle){
+      var sid = toggle.getAttribute('data-toggle-staff');
+      var s = staff.find(function(x){ return x.id === sid; });
+      if(s){ s.status = toggle.checked ? 'Active' : 'Inactive'; saveStaff(); renderStaff(); }
+    }
+  });
+
+  var staffOverlay = document.getElementById('staff-modal-overlay');
+  function openStaffModal(id){
+    editingStaffId = id || null;
+    document.getElementById('err-staff-name').textContent = '';
+    if(id){
+      var s = staff.find(function(x){ return x.id === id; });
+      document.getElementById('staff-modal-title').textContent = 'Edit staff';
+      document.getElementById('sf-name').value = s.name;
+      document.getElementById('sf-role').value = s.role;
+      document.getElementById('sf-phone').value = s.phone || '';
+      document.getElementById('sf-status').checked = s.status === 'Active';
+    } else {
+      document.getElementById('staff-modal-title').textContent = 'Add staff';
+      document.getElementById('sf-name').value = '';
+      document.getElementById('sf-role').value = 'Cashier';
+      document.getElementById('sf-phone').value = '';
+      document.getElementById('sf-status').checked = true;
+    }
+    updateStaffStatusLabel();
+    staffOverlay.classList.add('open');
+  }
+  function closeStaffModal(){ staffOverlay.classList.remove('open'); editingStaffId = null; }
+  function updateStaffStatusLabel(){ document.getElementById('sf-status-label').textContent = document.getElementById('sf-status').checked ? 'Active' : 'Inactive'; }
+  document.getElementById('sf-status').addEventListener('change', updateStaffStatusLabel);
+  document.getElementById('add-staff-btn').addEventListener('click', function(){ openStaffModal(null); });
+  document.getElementById('staff-modal-close-btn').addEventListener('click', closeStaffModal);
+  document.getElementById('staff-cancel-btn').addEventListener('click', closeStaffModal);
+  staffOverlay.addEventListener('click', function(e){ if(e.target === staffOverlay) closeStaffModal(); });
+  document.getElementById('staff-save-btn').addEventListener('click', function(){
+    var name = document.getElementById('sf-name').value.trim();
+    var role = document.getElementById('sf-role').value;
+    var phone = document.getElementById('sf-phone').value.trim();
+    var isActive = document.getElementById('sf-status').checked;
+    if(!name){ document.getElementById('err-staff-name').textContent = 'Enter a name.'; return; }
+    if(editingStaffId){
+      var s = staff.find(function(x){ return x.id === editingStaffId; });
+      s.name=name; s.role=role; s.phone=phone; s.status = isActive ? 'Active' : 'Inactive';
+    } else {
+      staff.push({ id: uid('st'), name:name, role:role, phone:phone, joined:new Date().toISOString(), status: isActive ? 'Active' : 'Inactive' });
+    }
+    saveStaff(); closeStaffModal(); renderStaff();
+  });
+
+  /* ================= SETTINGS ================= */
+  function fillSettingsForm(){
+    document.getElementById('set-store-name').value = settings.storeName || '';
+    document.getElementById('set-owner-name').value = settings.ownerName || '';
+    document.getElementById('set-phone').value = settings.phone || '';
+    document.getElementById('set-gst').value = settings.gst || '';
+    document.getElementById('set-address').value = settings.address || '';
+  }
+  document.getElementById('save-profile-btn').addEventListener('click', function(){
+    settings.storeName = document.getElementById('set-store-name').value.trim() || 'Four Route';
+    settings.ownerName = document.getElementById('set-owner-name').value.trim();
+    settings.phone = document.getElementById('set-phone').value.trim();
+    settings.gst = document.getElementById('set-gst').value.trim();
+    settings.address = document.getElementById('set-address').value.trim();
+    saveSettings();
+    document.getElementById('sb-store-name').textContent = settings.storeName.toUpperCase();
+    document.getElementById('topbar-brand-name').textContent = settings.storeName.toUpperCase();
+    var msg = document.getElementById('set-profile-success');
+    msg.textContent = 'Profile saved.';
+    setTimeout(function(){ msg.textContent=''; }, 2500);
+  });
+
+  document.getElementById('pw-save-btn').addEventListener('click', function(){
+    var cur = document.getElementById('pw-current').value;
+    var next = document.getElementById('pw-new').value;
+    var confirmPw = document.getElementById('pw-confirm').value;
+    var errEl = document.getElementById('pw-error'), okEl = document.getElementById('pw-success');
+    errEl.textContent = ''; okEl.textContent = '';
+    var auth = getAuth();
+    if(cur !== auth.password){ errEl.textContent = 'Current password is incorrect.'; return; }
+    if(next.length < 6){ errEl.textContent = 'New password must be at least 6 characters.'; return; }
+    if(next !== confirmPw){ errEl.textContent = 'New password and confirmation do not match.'; return; }
+    auth.password = next;
+    saveAuth(auth);
+    document.getElementById('pw-current').value = '';
+    document.getElementById('pw-new').value = '';
+    document.getElementById('pw-confirm').value = '';
+    okEl.textContent = 'Password updated.';
+    setTimeout(function(){ okEl.textContent=''; }, 2500);
+  });
+
+  document.getElementById('reset-data-btn').addEventListener('click', function(){
+    if(!confirm('This will permanently delete all items, bills, stock-in records and staff on this device. Continue?')) return;
+    localStorage.removeItem(ITEMS_KEY); localStorage.removeItem(BILLS_KEY); localStorage.removeItem(STOCKIN_KEY); localStorage.removeItem(STAFF_KEY);
+    loadAll();
+  });
+
+  /* ================= BOOT ================= */
+  if(sessionStorage.getItem(SESSION_KEY) === '1'){ showApp(); } else { showPublicBilling(); }
+})();
+</script>
+
+</body>
+</html>
